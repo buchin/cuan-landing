@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SponsorItem } from '../types'
 
 interface SponsorAvatarProps {
@@ -28,7 +28,12 @@ export function SponsorAvatar({ sponsor, size = 'md', className = '' }: SponsorA
   const isTitan = (sponsor.amount_idr || 0) >= 200_000
 
   // 1. Explicit logo (if uploaded by sponsor)
-  const logoSrc = sponsor.logo_url || (sponsor.logo_path ? `/uploads/sponsors/logos/${sponsor.logo_path}` : null)
+  const resolvedLogoPath = sponsor.logo_path
+    ? sponsor.logo_path.startsWith('/') || /^https?:\/\//i.test(sponsor.logo_path)
+      ? sponsor.logo_path
+      : `/uploads/sponsors/logos/${sponsor.logo_path}`
+    : null
+  const logoSrc = sponsor.logo_url || resolvedLogoPath
 
   // 2. Domain icon via unavatar with fallback=false (avoids robot mascot!)
   const domainIcon = domain ? `https://unavatar.io/${domain}?fallback=false` : null
@@ -39,6 +44,10 @@ export function SponsorAvatar({ sponsor, size = 'md', className = '' }: SponsorA
   // If business: try logo, then real domain icon.
   // If individual: try logo, then gravatar.
   const candidateSrc = logoSrc || (isBusiness ? domainIcon : gravatarSrc) || gravatarSrc
+
+  useEffect(() => {
+    setImgError(false)
+  }, [candidateSrc])
 
   // Dimension mapping
   const dim = {
