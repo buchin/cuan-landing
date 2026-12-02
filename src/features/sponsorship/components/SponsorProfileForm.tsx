@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import {
   Sparkles,
   CheckCircle2,
@@ -11,11 +11,17 @@ import {
   ArrowRight,
   ShieldCheck,
   Check,
+  Copy,
+  KeyRound,
+  LogOut,
 } from 'lucide-react'
 import { GithubIcon } from '../../../components/brand/BrandIcons'
 import { useLanguage } from '../../../context/LanguageContext'
 
+export const SPONSOR_TOKEN_STORAGE_KEY = 'cuan_sponsor_edit_token'
+
 export interface SponsorProfileData {
+  id?: string
   email: string
   brand_name: string
   website_url?: string
@@ -24,24 +30,66 @@ export interface SponsorProfileData {
   logo_path?: string
   github_username?: string
   order_id?: string
+  edit_token?: string
+  edit_url?: string
 }
 
 interface SponsorProfileFormProps {
   initialEmail?: string
   initialOrderId?: string
+  initialToken?: string
   isReturnBanner?: boolean
   onSuccess?: (data: SponsorProfileData) => void
   onCancel?: () => void
 }
 
+function parseTokenInput(raw: string): string {
+  const trimmed = raw.trim()
+  if (!trimmed) return ''
+  try {
+    if (trimmed.includes('://') || trimmed.includes('token=')) {
+      const url = new URL(trimmed.startsWith('http') ? trimmed : `https://cuan.work/sponsor${trimmed.startsWith('?') ? trimmed : `?${trimmed}`}`)
+      const qp = url.searchParams.get('token')
+      if (qp) return qp.trim()
+    }
+  } catch {
+    // Not a URL, treat as raw token
+  }
+  return trimmed
+}
+
+function updateBrowserUrlToken(token: string | null) {
+  if (typeof window === 'undefined') return
+  const url = new URL(window.location.href)
+  if (token) {
+    url.searchParams.set('token', token)
+  } else {
+    url.searchParams.delete('token')
+  }
+  window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
+}
+
 export function SponsorProfileForm({
   initialEmail = '',
   initialOrderId = '',
+  initialToken = '',
   isReturnBanner = false,
   onSuccess,
   onCancel,
 }: SponsorProfileFormProps) {
   const { t } = useLanguage()
+
+  const [activeToken, setActiveToken] = useState<string>(() => {
+    if (initialToken) return initialToken.trim()
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem(SPONSOR_TOKEN_STORAGE_KEY) || ''
+    }
+    return ''
+  })
+  const [isEditMode, setIsEditMode] = useState(false)
+  const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(() => Boolean(activeToken))
+  const [showTokenInput, setShowTokenInput] = useState(false)
+  const [tokenInput, setTokenInput] = useState('')
 
   const [email, setEmail] = useState(initialEmail)
   const [brandName, setBrandName] = useState('')
@@ -53,62 +101,249 @@ export function SponsorProfileForm({
   const [logoFile, setLogoFile] = useState<File | null>(null)
   const [logoPreview, setLogoPreview] = useState<string | null>(null)
   const [uploadedLogoPath, setUploadedLogoPath] = useState<string>('')
+  const [clearLogo, setClearLogo] = useState(false)
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isUploadingLogo, setIsUploadingLogo] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [submittedData, setSubmittedData] = useState<SponsorProfileData | null>(null)
+  const [savedEditUrl, setSavedEditUrl] = useState<string>('')
+  const [copiedLink, setCopiedLink] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const blobUrlRef = useRef<string | null>(null)
+
+  const revokeBlobPreview = () => {
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current)
+      blobUrlRef.current = null
+    }
+  }
+
+  useEffect(() => {
+    return () => revokeBlobPreview()
+  }, [])
+
+  const applyLoadedProfile = useCallback((profile: SponsorProfileData, tokenValue: string) => {
+    setEmail(profile.email || '')
+    setBrandName(profile.brand_name || '')
+    setWebsiteUrl(profile.website_url || '')
+    setSlogan(profile.slogan || '')
+    setGithubUsername(profile.github_username || '')
+    const effectiveLogo = profile.logo_url || profile.logo_path || ''
+    setLogoUrl(effectiveLogo)
+    setUploadedLogoPath(profile.logo_path || (effectiveLogo.startsWith('/api/sponsors/logo/') ? effectiveLogo : ''))
+    setLogoPreview(effectiveLogo || null)
+    setLogoFile(null)
+    setClearLogo(false)
+    if (effectiveLogo && /^https?:\/\//i.test(effectiveLogo)) {
+      setLogoMode('url')
+    } else {
+      setLogoMode('upload')
+    }
+    setActiveToken(tokenValue)
+    setIsEditMode(true)
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(SPONSOR_TOKEN_STORAGE_KEY, tokenValue)
+      setSavedEditUrl(`${window.location.origin}/sponsor?token=${encodeURIComponent(tokenValue)}#profile`)
+    }
+    updateBrowserUrlToken(tokenValue)
+  }, [])
+
+  const loadProfileByToken = useCallback(
+    async (tokenToLoad: string) => {
+      const cleanToken = tokenToLoad.trim()
+      if (!cleanToken) {
+        setIsLoadingProfile(false)
+        return
+      }
+      setIsLoadingProfile(true)
+      setErrorMessage(null)
+      try {
+        const res = await fetch('/api/sponsors/profile', {
+          method: 'GET',
+          headers: {
+            Accept: 'application/json',
+            Authorization: `Bearer ${cleanToken}`,
+          },
+          cache: 'no-store',
+        })
+        const result = await res.json().catch(() => ({}))
+        if (!res.ok || !result?.profile) {
+          setErrorMessage(
+            result?.error || t('Token profil tidak valid atau gagal memuat data profil.')
+          )
+          if (res.status === 401 || res.status === 403) {
+            if (typeof window !== 'undefined') {
+              localStorage.removeItem(SPONSOR_TOKEN_STORAGE_KEY)
+            }
+            setActiveToken('')
+            setIsEditMode(false)
+            updateBrowserUrlToken(null)
+          }
+          return
+        }
+        applyLoadedProfile(result.profile as SponsorProfileData, cleanToken)
+        setShowTokenInput(false)
+        setTokenInput('')
+      } catch {
+        setErrorMessage(t('Gagal terhubung ke server untuk memuat profil sponsor Anda.'))
+      } finally {
+        setIsLoadingProfile(false)
+      }
+    },
+    [applyLoadedProfile, t]
+  )
+
+  useEffect(() => {
+    if (activeToken) {
+      loadProfileByToken(activeToken)
+    } else {
+      setIsLoadingProfile(false)
+    }
+    // Load initial profile once on mount if a token is present
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const handleLoadWithTokenInput = async () => {
+    const parsed = parseTokenInput(tokenInput)
+    if (!parsed) {
+      setErrorMessage(t('Masukkan token atau tautan edit profil sponsor Anda.'))
+      return
+    }
+    await loadProfileByToken(parsed)
+  }
+
+  const handleSignOutSession = () => {
+    revokeBlobPreview()
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(SPONSOR_TOKEN_STORAGE_KEY)
+    }
+    updateBrowserUrlToken(null)
+    setActiveToken('')
+    setIsEditMode(false)
+    setSubmittedData(null)
+    setSavedEditUrl('')
+    setEmail(initialEmail)
+    setBrandName('')
+    setWebsiteUrl('')
+    setSlogan('')
+    setGithubUsername('')
+    setLogoUrl('')
+    setLogoFile(null)
+    setLogoPreview(null)
+    setUploadedLogoPath('')
+    setClearLogo(false)
+    setErrorMessage(null)
+  }
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
 
+    const allowedTypes = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml'])
+    if (file.type && !allowedTypes.has(file.type.toLowerCase())) {
+      setErrorMessage(t('Format file logo harus berupa PNG, JPEG, WebP, atau SVG.'))
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      return
+    }
+
     if (file.size > 2 * 1024 * 1024) {
       setErrorMessage(t('Ukuran file logo maksimal 2 MB.'))
+      if (fileInputRef.current) fileInputRef.current.value = ''
       return
     }
 
     setErrorMessage(null)
-    setLogoFile(file)
+    setClearLogo(false)
 
-    const objectUrl = URL.createObjectURL(file)
-    setLogoPreview(objectUrl)
+    // In Edit Mode (with owner token), upload directly and persist to KV with strict error surfacing
+    if (isEditMode && activeToken) {
+      setIsUploadingLogo(true)
+      try {
+        const formData = new FormData()
+        formData.append('logo', file)
 
-    // Automatically attempt upload to /api/sponsors/upload-logo
-    setIsUploadingLogo(true)
-    try {
-      const formData = new FormData()
-      formData.append('logo', file)
+        const res = await fetch('/api/sponsors/upload-logo', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${activeToken}`,
+          },
+          body: formData,
+        })
 
-      const res = await fetch('/api/sponsors/upload-logo', {
-        method: 'POST',
-        body: formData,
-      })
-
-      if (res.ok) {
-        const data = await res.json()
-        if (data?.logo_path) {
-          setUploadedLogoPath(data.logo_path)
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) {
+          setErrorMessage(data?.error || t('Gagal mengunggah file logo. Periksa format dan ukuran file.'))
+          if (fileInputRef.current) fileInputRef.current.value = ''
+          return
         }
+
+        revokeBlobPreview()
+        const persistentUrl = data.logo_url || data.logo_path || ''
+        setUploadedLogoPath(persistentUrl)
+        setLogoUrl(persistentUrl)
+        setLogoPreview(persistentUrl)
+        setLogoFile(null)
+      } catch {
+        setErrorMessage(t('Gagal terhubung ke server saat mengunggah logo. Silakan coba lagi.'))
+        if (fileInputRef.current) fileInputRef.current.value = ''
+      } finally {
+        setIsUploadingLogo(false)
       }
-    } catch {
-      // If direct upload fails, we will retain the file/preview and fallback gracefully
-    } finally {
-      setIsUploadingLogo(false)
+      return
     }
+
+    // In Create Mode (no token yet), retain File for atomic multipart POST on submit
+    revokeBlobPreview()
+    const objectUrl = URL.createObjectURL(file)
+    blobUrlRef.current = objectUrl
+    setLogoFile(file)
+    setLogoPreview(objectUrl)
+    setUploadedLogoPath('')
   }
 
   const handleRemoveFile = () => {
-    if (logoPreview) {
-      URL.revokeObjectURL(logoPreview)
-    }
+    revokeBlobPreview()
     setLogoFile(null)
     setLogoPreview(null)
     setUploadedLogoPath('')
+    setLogoUrl('')
+    setClearLogo(true)
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
+    }
+  }
+
+  const handleCopyEditLink = async () => {
+    if (!savedEditUrl) return
+    let copied = false
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(savedEditUrl)
+        copied = true
+      }
+    } catch {
+      copied = false
+    }
+    if (!copied && typeof document !== 'undefined') {
+      try {
+        const textarea = document.createElement('textarea')
+        textarea.value = savedEditUrl
+        textarea.setAttribute('readonly', '')
+        textarea.style.position = 'fixed'
+        textarea.style.opacity = '0'
+        document.body.appendChild(textarea)
+        textarea.select()
+        copied = document.execCommand('copy')
+        document.body.removeChild(textarea)
+      } catch {
+        copied = false
+      }
+    }
+    if (copied) {
+      setCopiedLink(true)
+      setTimeout(() => setCopiedLink(false), 2000)
     }
   }
 
@@ -128,127 +363,185 @@ export function SponsorProfileForm({
       return
     }
 
-    setIsSubmitting(true)
-
-    let finalLogoPath = uploadedLogoPath
-    // If user has a file selected but not yet uploaded
-    if (logoMode === 'upload' && logoFile && !finalLogoPath) {
-      try {
-        const formData = new FormData()
-        formData.append('logo', logoFile)
-        const res = await fetch('/api/sponsors/upload-logo', {
-          method: 'POST',
-          body: formData,
-        })
-        if (res.ok) {
-          const data = await res.json()
-          if (data?.logo_path) {
-            finalLogoPath = data.logo_path
-          }
-        }
-      } catch {
-        // Proceed with fallback
-      }
-    }
-
-    const cleanGithub = githubUsername.trim().replace(/^@+/, '')
     const cleanWebsite = websiteUrl.trim()
+    if (cleanWebsite && /\s/.test(cleanWebsite)) {
+      setErrorMessage(t('URL website tidak boleh mengandung spasi.'))
+      return
+    }
+    if (cleanWebsite && /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(cleanWebsite) && !/^https?:\/\//i.test(cleanWebsite)) {
+      setErrorMessage(t('URL website harus menggunakan protokol http:// atau https://.'))
+      return
+    }
     const finalWebsite = cleanWebsite
       ? /^https?:\/\//i.test(cleanWebsite)
         ? cleanWebsite
         : `https://${cleanWebsite}`
       : ''
 
-    const payload: SponsorProfileData = {
-      email: cleanEmail,
-      brand_name: cleanBrandName,
-      website_url: finalWebsite,
-      slogan: slogan.trim(),
-      github_username: cleanGithub,
-      logo_path: finalLogoPath,
-      logo_url: logoMode === 'url' ? logoUrl.trim() : (finalLogoPath || logoPreview || ''),
-      order_id: initialOrderId,
+    const cleanGithub = githubUsername.trim().replace(/^@+/, '')
+    if (cleanGithub && !/^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/.test(cleanGithub)) {
+      setErrorMessage(
+        t('Format username GitHub tidak valid. Gunakan 1–39 karakter huruf, angka, atau tanda hubung tunggal.')
+      )
+      return
     }
 
+    setIsSubmitting(true)
+
     try {
+      const isEditing = isEditMode && Boolean(activeToken)
+      const method = isEditing ? 'PUT' : 'POST'
+      const headers: Record<string, string> = {
+        Accept: 'application/json',
+      }
+      if (isEditing) {
+        headers['Authorization'] = `Bearer ${activeToken}`
+      }
+
+      let body: BodyInit
+      if (logoMode === 'upload' && logoFile) {
+        const formData = new FormData()
+        formData.append('email', cleanEmail)
+        formData.append('brand_name', cleanBrandName)
+        formData.append('website_url', finalWebsite)
+        formData.append('slogan', slogan.trim())
+        formData.append('github_username', cleanGithub)
+        if (initialOrderId) formData.append('order_id', initialOrderId)
+        formData.append('logo', logoFile)
+        body = formData
+      } else {
+        headers['Content-Type'] = 'application/json'
+        const effectiveLogoUrl =
+          logoMode === 'url'
+            ? logoUrl.trim()
+            : clearLogo
+              ? ''
+              : uploadedLogoPath || logoUrl.trim()
+        body = JSON.stringify({
+          email: cleanEmail,
+          brand_name: cleanBrandName,
+          website_url: finalWebsite,
+          slogan: slogan.trim(),
+          github_username: cleanGithub,
+          logo_path: logoMode === 'upload' && !clearLogo ? uploadedLogoPath : '',
+          logo_url: effectiveLogoUrl,
+          order_id: initialOrderId || undefined,
+          clear_logo: clearLogo || undefined,
+        })
+      }
+
       const res = await fetch('/api/sponsors/profile', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
+        method,
+        headers,
+        body,
       })
 
       const result = await res.json().catch(() => ({}))
 
-      if (!res.ok && res.status < 500) {
-        setErrorMessage(result.error || result.message || t('Gagal menyimpan profil. Silakan periksa kembali data Anda.'))
-        setIsSubmitting(false)
+      // Strictly disallow silent-success on ANY non-2xx error (4xx or 5xx)
+      if (!res.ok) {
+        setErrorMessage(
+          result?.error ||
+            result?.message ||
+            t('Gagal menyimpan profil sponsor. Silakan periksa kembali data Anda dan coba lagi.')
+        )
         return
       }
 
-      setSubmittedData(payload)
-      onSuccess?.(payload)
+      const savedProfile: SponsorProfileData = result.profile || result.data || {
+        email: cleanEmail,
+        brand_name: cleanBrandName,
+        website_url: finalWebsite,
+        slogan: slogan.trim(),
+        github_username: cleanGithub,
+        logo_url: logoMode === 'url' ? logoUrl.trim() : uploadedLogoPath,
+        logo_path: uploadedLogoPath,
+      }
+
+      const returnedToken = result.edit_token || activeToken
+      if (returnedToken) {
+        applyLoadedProfile(savedProfile, returnedToken)
+      }
+
+      const effectiveEditUrl =
+        result.edit_url ||
+        (returnedToken && typeof window !== 'undefined'
+          ? `${window.location.origin}/sponsor?token=${encodeURIComponent(returnedToken)}#profile`
+          : '')
+
+      if (effectiveEditUrl) {
+        setSavedEditUrl(effectiveEditUrl)
+      }
+
+      setSubmittedData({
+        ...savedProfile,
+        edit_token: returnedToken,
+        edit_url: effectiveEditUrl,
+      })
+      onSuccess?.(savedProfile)
     } catch {
-      // In case of network glitch, record local submission state gracefully
-      setSubmittedData(payload)
-      onSuccess?.(payload)
+      // Never fake success when request fails
+      setErrorMessage(t('Gagal terhubung ke server untuk menyimpan profil. Silakan coba lagi.'))
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  // Success view (Things 3 Calm Confirmation)
-  if (submittedData) {
+  if (isLoadingProfile) {
     return (
-      <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/10 p-5 sm:p-7 text-left shadow-2xs space-y-5 animate-in fade-in duration-300">
+      <div className="rounded-2xl border border-border/70 bg-card p-6 sm:p-8 shadow-2xs flex items-center justify-center gap-3 text-sm text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin text-primary" />
+        <span>{t('Memuat data profil sponsor Anda...')}</span>
+      </div>
+    )
+  }
+
+  // Success confirmation view (Things 3 calm confirmation with hairline dividers)
+  if (submittedData) {
+    const displayedLogo = submittedData.logo_url || submittedData.logo_path || logoPreview
+    return (
+      <div className="rounded-2xl border border-border/80 border-l-2 border-l-emerald-500 bg-card p-5 sm:p-7 text-left shadow-2xs space-y-5 animate-in fade-in duration-300">
         <div className="flex items-start gap-3.5">
-          <div className="rounded-full bg-emerald-500/20 p-2 text-emerald-700 dark:text-emerald-300 shrink-0 mt-0.5">
+          <div className="rounded-full bg-emerald-500/15 p-2 text-emerald-700 dark:text-emerald-300 shrink-0 mt-0.5">
             <CheckCircle2 className="h-5 w-5" />
           </div>
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-2xs font-semibold text-emerald-800 dark:text-emerald-200 uppercase tracking-wider">
-                {t('Tersimpan')}
-              </span>
-            </div>
             <h3 className="font-display text-base sm:text-lg font-bold text-foreground">
-              {t('Profil Sponsor Berhasil Dikirim')}
+              {t('Profil Sponsor Berhasil Disimpan')}
             </h3>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
               {t(
-                'Terima kasih! Detail profil brand Anda telah dicatat di sistem cuan.work. Tim kurasi akan memverifikasi dan menampilkan logo Anda di Hall of Fame sponsor & repositori GitHub.',
+                'Data profil Anda sudah tersimpan permanen dan langsung disinkronkan ke direktori publik cuan.work.',
               )}
             </p>
           </div>
         </div>
 
-        {/* Submitted Data Summary (Calm Hairline Table) */}
-        <div className="rounded-xl border border-border/60 bg-card/80 p-4 space-y-3 text-xs">
-          <div className="flex items-center justify-between pb-2 border-b border-border/40">
+        {/* Hairline Summary List (Zero nested boxes) */}
+        <div className="border-t border-border/40 pt-4 space-y-2.5 text-xs">
+          <div className="flex items-center justify-between pb-2 border-b border-border/40 gap-3">
             <span className="text-muted-foreground">{t('Nama Brand / Usaha')}:</span>
             <span className="font-semibold text-foreground text-right">{submittedData.brand_name}</span>
           </div>
-          <div className="flex items-center justify-between pb-2 border-b border-border/40">
+          <div className="flex items-center justify-between pb-2 border-b border-border/40 gap-3">
             <span className="text-muted-foreground">{t('Email Terdaftar')}:</span>
-            <span className="font-mono text-foreground text-right">{submittedData.email}</span>
+            <span className="font-mono text-foreground text-right truncate">{submittedData.email}</span>
           </div>
           {submittedData.website_url && (
-            <div className="flex items-center justify-between pb-2 border-b border-border/40">
+            <div className="flex items-center justify-between pb-2 border-b border-border/40 gap-3">
               <span className="text-muted-foreground">{t('Website / Tautan')}:</span>
               <a
                 href={submittedData.website_url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-primary hover:underline font-medium text-right truncate max-w-[200px]"
+                className="text-primary hover:underline font-medium text-right truncate max-w-[220px]"
               >
                 {submittedData.website_url}
               </a>
             </div>
           )}
           {submittedData.github_username && (
-            <div className="flex items-center justify-between pb-2 border-b border-border/40">
+            <div className="flex items-center justify-between pb-2 border-b border-border/40 gap-3">
               <span className="text-muted-foreground">{t('Username GitHub')}:</span>
               <span className="font-mono text-foreground text-right">@{submittedData.github_username}</span>
             </div>
@@ -259,12 +552,12 @@ export function SponsorProfileForm({
               <span className="text-foreground text-right italic leading-relaxed">{submittedData.slogan}</span>
             </div>
           )}
-          {(logoPreview || submittedData.logo_url) && (
+          {displayedLogo && (
             <div className="flex items-center justify-between pt-1">
               <span className="text-muted-foreground">{t('Logo Brand')}:</span>
-              <div className="h-10 w-10 rounded-lg border border-border/70 bg-background/80 p-1 flex items-center justify-center overflow-hidden">
+              <div className="h-10 w-10 rounded-full border border-border/70 bg-background/80 p-1 flex items-center justify-center overflow-hidden">
                 <img
-                  src={logoPreview || submittedData.logo_url}
+                  src={displayedLogo}
                   alt={submittedData.brand_name}
                   className="max-h-full max-w-full object-contain"
                 />
@@ -273,22 +566,69 @@ export function SponsorProfileForm({
           )}
         </div>
 
-        {/* Action Button to Edit or Close */}
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          <button
-            type="button"
-            onClick={() => setSubmittedData(null)}
-            className="action-secondary min-h-10 px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <span>{t('Perbarui atau Kirim Ulang')}</span>
-          </button>
-          {onCancel && (
+        {/* Unique Owner Edit Link */}
+        {savedEditUrl && (
+          <div className="border-t border-border/40 pt-4 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-foreground inline-flex items-center gap-1.5">
+                <KeyRound className="h-3.5 w-3.5 text-primary" />
+                <span>{t('Tautan Edit Unik Pemilik Profil')}</span>
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyEditLink}
+                className="action-secondary min-h-8 px-3 text-2xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                {copiedLink ? (
+                  <>
+                    <Check className="h-3 w-3 text-emerald-600" />
+                    <span>{t('Tersalin!')}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3" />
+                    <span>{t('Salin Tautan')}</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <p className="text-2xs text-muted-foreground leading-relaxed">
+              {t('Simpan tautan ini untuk mengedit profil sponsor Anda kapan saja dari perangkat mana pun.')}
+            </p>
+            <div className="font-mono text-[11px] text-muted-foreground break-all select-all">
+              {savedEditUrl}
+            </div>
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        <div className="border-t border-border/40 pt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={onCancel}
-              className="text-xs text-muted-foreground hover:text-foreground cursor-pointer px-2 py-1.5"
+              onClick={() => setSubmittedData(null)}
+              className="action-secondary min-h-10 px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              {t('Tutup')}
+              <span>{t('Edit Profil Lagi')}</span>
+            </button>
+            {onCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                className="text-xs text-muted-foreground hover:text-foreground cursor-pointer px-2 py-1.5"
+              >
+                {t('Tutup')}
+              </button>
+            )}
+          </div>
+          {isEditMode && (
+            <button
+              type="button"
+              onClick={handleSignOutSession}
+              className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>{t('Keluar Sesi')}</span>
             </button>
           )}
         </div>
@@ -306,36 +646,104 @@ export function SponsorProfileForm({
     >
       {/* Header */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">
             <Sparkles className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span>{t('Formulir Profil Mandiri Sponsor')}</span>
+            <span>
+              {isEditMode ? t('Mode Edit Profil Teridentifikasi') : t('Formulir Profil Mandiri Sponsor')}
+            </span>
           </div>
-          {onCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              className="rounded-lg p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
-              aria-label={t('Tutup formulir')}
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            {isEditMode && (
+              <button
+                type="button"
+                onClick={handleSignOutSession}
+                className="rounded-lg px-2 py-1 text-2xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors inline-flex items-center gap-1 cursor-pointer"
+              >
+                <LogOut className="h-3 w-3" />
+                <span>{t('Keluar Sesi')}</span>
+              </button>
+            )}
+            {onCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                className="rounded-lg p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                aria-label={t('Tutup formulir')}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
         </div>
 
         <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-foreground">
-          {t('Lengkapi Profil Brand & Akses Sponsor')}
+          {isEditMode
+            ? t('Perbarui Profil Brand & Akses Sponsor')
+            : t('Lengkapi Profil Brand & Akses Sponsor')}
         </h3>
         <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
-          {t(
-            'Kirimkan detail logo, tautan website, tagline, dan akun GitHub Anda secara mandiri agar langsung dipasangkan di direktori resmi Cuan tanpa perlu antre di chat.',
-          )}
+          {isEditMode
+            ? t(
+                'Anda masuk sebagai pemilik profil terverifikasi. Perubahan yang disimpan langsung memperbarui direktori sponsor resmi & data API.',
+              )
+            : t(
+                'Kirimkan detail logo, tautan website, tagline, dan akun GitHub Anda secara mandiri agar langsung dipasangkan di direktori resmi Cuan.',
+              )}
         </p>
+
+        {/* Optional Token Restore Entry for Existing Owners */}
+        {!isEditMode && (
+          <div className="pt-1">
+            {!showTokenInput ? (
+              <button
+                type="button"
+                onClick={() => setShowTokenInput(true)}
+                className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <KeyRound className="h-3.5 w-3.5" />
+                <span>{t('Sudah punya token atau tautan edit profil? Muat di sini')}</span>
+              </button>
+            ) : (
+              <div className="pt-2 border-t border-border/40 flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={tokenInput}
+                  onChange={(e) => setTokenInput(e.target.value)}
+                  placeholder={t('Tempel token (sp_...) atau tautan edit profil')}
+                  className="flex-1 rounded-xl border border-border/70 bg-background px-3.5 py-2 text-xs font-mono text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-hidden min-h-10"
+                />
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleLoadWithTokenInput}
+                    className="action-secondary min-h-10 px-4 text-xs font-semibold cursor-pointer"
+                  >
+                    {t('Muat Profil')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowTokenInput(false)
+                      setTokenInput('')
+                    }}
+                    className="text-xs text-muted-foreground hover:text-foreground px-2 py-1.5 cursor-pointer"
+                  >
+                    {t('Batal')}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Error alert */}
       {errorMessage && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-700 dark:text-rose-400 flex items-start gap-2.5">
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-700 dark:text-rose-400 flex items-start gap-2.5"
+        >
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span className="leading-relaxed">{errorMessage}</span>
         </div>
@@ -353,13 +761,18 @@ export function SponsorProfileForm({
               id="sponsor-email"
               type="email"
               required
+              readOnly={isEditMode}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@perusahaan.com"
-              className="w-full rounded-xl border border-border/70 bg-background px-3.5 py-2.5 text-sm font-medium text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-primary focus:outline-hidden transition-colors min-h-[44px]"
+              className={`w-full rounded-xl border border-border/70 px-3.5 py-2.5 text-sm font-medium text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-primary focus:outline-hidden transition-colors min-h-[44px] ${
+                isEditMode ? 'bg-muted/40 cursor-not-allowed opacity-85' : 'bg-background'
+              }`}
             />
             <p className="text-2xs text-muted-foreground leading-relaxed">
-              {t('Email yang Anda gunakan saat pembayaran di Dojo.')}
+              {isEditMode
+                ? t('Email pemilik terikat dengan token akses profil ini.')
+                : t('Email yang Anda gunakan saat pembayaran di Dojo.')}
             </p>
           </div>
 
@@ -372,6 +785,7 @@ export function SponsorProfileForm({
               id="sponsor-brand"
               type="text"
               required
+              maxLength={120}
               value={brandName}
               onChange={(e) => setBrandName(e.target.value)}
               placeholder={t('Contoh: Acme Corp atau Jeon.Id')}
@@ -450,14 +864,17 @@ export function SponsorProfileForm({
 
         {/* Logo Section (Upload or URL) */}
         <div className="space-y-2 border-t border-border/40 pt-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <label className="block text-xs font-semibold text-foreground">
               {t('Logo Brand / Usaha')}
             </label>
             <div className="flex items-center gap-1 text-xs">
               <button
                 type="button"
-                onClick={() => setLogoMode('upload')}
+                onClick={() => {
+                  setLogoMode('upload')
+                  setClearLogo(false)
+                }}
                 className={`rounded-lg px-2.5 py-1 text-2xs font-medium cursor-pointer transition-colors ${
                   logoMode === 'upload'
                     ? 'bg-muted text-foreground font-semibold'
@@ -469,7 +886,10 @@ export function SponsorProfileForm({
               </button>
               <button
                 type="button"
-                onClick={() => setLogoMode('url')}
+                onClick={() => {
+                  setLogoMode('url')
+                  setClearLogo(false)
+                }}
                 className={`rounded-lg px-2.5 py-1 text-2xs font-medium cursor-pointer transition-colors ${
                   logoMode === 'url'
                     ? 'bg-muted text-foreground font-semibold'
@@ -500,7 +920,7 @@ export function SponsorProfileForm({
                     <Upload className="h-4 w-4" />
                   </div>
                   <span className="text-xs font-medium text-foreground">
-                    {t('Klik untuk pilih file logo (SVG, PNG, WebP maks. 2MB)')}
+                    {t('Klik untuk pilih file logo (SVG, PNG, JPEG, WebP maks. 2MB)')}
                   </span>
                   <span className="text-2xs text-muted-foreground">
                     {t('Rasio kotak (1:1) atau landscape bersih disarankan.')}
@@ -518,7 +938,7 @@ export function SponsorProfileForm({
                     </div>
                     <div className="min-w-0 text-left">
                       <p className="text-xs font-semibold text-foreground truncate">
-                        {logoFile?.name || t('Logo Terpilih')}
+                        {logoFile?.name || t('Logo Tersimpan')}
                       </p>
                       <p className="text-2xs text-muted-foreground">
                         {isUploadingLogo ? (
@@ -529,10 +949,10 @@ export function SponsorProfileForm({
                         ) : uploadedLogoPath ? (
                           <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                             <Check className="h-2.5 w-2.5" />
-                            {t('Siap dikirim')}
+                            {t('Tersimpan di server')}
                           </span>
                         ) : (
-                          t('File lokal siap diunggah')
+                          t('Siap diunggah saat simpan')
                         )}
                       </p>
                     </div>
@@ -540,7 +960,7 @@ export function SponsorProfileForm({
                   <button
                     type="button"
                     onClick={handleRemoveFile}
-                    className="rounded-lg p-1.5 text-muted-foreground hover:text-rose-600 hover:bg-background/80 transition-colors"
+                    className="rounded-lg p-1.5 text-muted-foreground hover:text-rose-600 hover:bg-background/80 transition-colors cursor-pointer"
                     title={t('Hapus logo')}
                   >
                     <X className="h-4 w-4" />
@@ -553,7 +973,10 @@ export function SponsorProfileForm({
               <input
                 type="url"
                 value={logoUrl}
-                onChange={(e) => setLogoUrl(e.target.value)}
+                onChange={(e) => {
+                  setLogoUrl(e.target.value)
+                  setClearLogo(false)
+                }}
                 placeholder="https://perusahaan.com/logo.png"
                 className="w-full rounded-xl border border-border/70 bg-background px-3.5 py-2.5 text-sm font-medium text-foreground placeholder:text-muted-foreground/60 shadow-2xs focus:border-primary focus:outline-hidden transition-colors min-h-[44px]"
               />
@@ -574,7 +997,7 @@ export function SponsorProfileForm({
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isUploadingLogo}
               className="action-primary w-full sm:w-auto min-h-11 sm:min-h-12 px-6 text-sm font-semibold justify-center gap-2 cursor-pointer shadow-xs transition-all hover:brightness-105 disabled:opacity-50"
             >
               {isSubmitting ? (
@@ -584,7 +1007,9 @@ export function SponsorProfileForm({
                 </>
               ) : (
                 <>
-                  <span>{t('Kirim Profil Sponsor')}</span>
+                  <span>
+                    {isEditMode ? t('Simpan Perubahan Profil') : t('Kirim Profil Sponsor')}
+                  </span>
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}

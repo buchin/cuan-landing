@@ -1,49 +1,106 @@
-import { onRequestPost as handleProfilePost, onRequestOptions as handleProfileOptions } from './profile'
-
-interface Env {
-  CUAN_API_ORIGIN?: string
-  SPONSOR_BASELINE?: string
-  SPONSOR_TARGET?: string
-}
+import {
+  fetchDojoSponsors,
+  listAllProfiles,
+  mergeSponsorsWithProfiles,
+} from '../../../lib/sponsors/db.ts'
+import type { DojoSponsorsResponse, SponsorEnv, SponsorProfileRow } from '../../../lib/sponsors/types.ts'
+import {
+  onRequestGet as handleProfileGet,
+  onRequestOptions as handleProfileOptions,
+  onRequestPatch as handleProfilePatch,
+  onRequestPost as handleProfilePost,
+  onRequestPut as handleProfilePut,
+} from './profile.ts'
 
 const DEFAULT_ORIGIN = 'https://app.cuan.work'
 const DEFAULT_BASELINE = 29
 const DEFAULT_TARGET = 100
 
-export const onRequest: PagesFunction<Env> = async (context) => {
+export const onRequest: PagesFunction<SponsorEnv> = async (context) => {
   const origin = (context.env.CUAN_API_ORIGIN || DEFAULT_ORIGIN).replace(/\/$/, '')
   const incoming = new URL(context.request.url)
   const target = new URL(origin + incoming.pathname + incoming.search)
 
-  // Direct profile submission receiver fallback
+  // Direct profile endpoint delegation fallback
   if (incoming.pathname.endsWith('/api/sponsors/profile')) {
-    if (context.request.method === 'OPTIONS') {
-      return handleProfileOptions(context)
-    }
-    if (context.request.method === 'POST') {
-      return handleProfilePost(context)
-    }
+    if (context.request.method === 'OPTIONS') return handleProfileOptions(context)
+    if (context.request.method === 'GET') return handleProfileGet(context)
+    if (context.request.method === 'POST') return handleProfilePost(context)
+    if (context.request.method === 'PUT') return handleProfilePut(context)
+    if (context.request.method === 'PATCH') return handleProfilePatch(context)
   }
 
-  // Direct integration with Dojo production for real paid sponsor count & directory
+  // Direct integration with Dojo production + D1 self-service sponsor profiles
   if (context.request.method === 'GET' && incoming.pathname.endsWith('/api/sponsors/current')) {
-    try {
-      const dojoRes = await fetch('https://dojo.cc/api/sponsors/current', {
-        headers: { 'user-agent': 'Cuan-Landing/1.0' },
+    const targetCount =
+      parseInt(context.env.SPONSOR_TARGET || String(DEFAULT_TARGET), 10) || DEFAULT_TARGET
+
+    let savedProfiles: SponsorProfileRow[] = []
+    if (context.env.SPONSORS_DB) {
+      try {
+        savedProfiles = await listAllProfiles(context.env.SPONSORS_DB)
+      } catch (err) {
+        console.error('Failed to read sponsor profiles from D1:', err)
+      }
+    }
+
+    const dojoData = await fetchDojoSponsors(5000)
+    if (dojoData) {
+      const merged = mergeSponsorsWithProfiles(dojoData, savedProfiles, targetCount)
+      return new Response(JSON.stringify(merged), {
+        status: 200,
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'cache-control': 'no-store',
+        },
       })
-      if (dojoRes.ok) {
-        const dojoData = await dojoRes.json()
-        return new Response(JSON.stringify(dojoData), {
+    }
+
+    // Fallback to app.cuan.work upstream if Dojo is unreachable
+    try {
+      const upstreamRes = await fetch(target.toString(), {
+        headers: { 'user-agent': 'Cuan-Landing/1.0', accept: 'application/json' },
+      })
+      if (upstreamRes.ok) {
+        const data = (await upstreamRes.json()) as DojoSponsorsResponse
+        const baseline =
+          parseInt(context.env.SPONSOR_BASELINE || String(DEFAULT_BASELINE), 10) ||
+          DEFAULT_BASELINE
+        const realTotal =
+          typeof data?.total === 'number'
+            ? data.total
+            : Array.isArray(data?.sponsors)
+              ? data.sponsors.length
+              : 0
+        const merged = mergeSponsorsWithProfiles(
+          {
+            ...data,
+            total: baseline + realTotal,
+            target: targetCount,
+          },
+          savedProfiles,
+          targetCount
+        )
+        return new Response(JSON.stringify(merged), {
           status: 200,
           headers: {
             'content-type': 'application/json; charset=utf-8',
-            'cache-control': 'public, max-age=30, s-maxage=30',
+            'cache-control': 'no-store',
           },
         })
       }
     } catch {
-      // Fallback to upstream if Dojo fetch fails
+      // Fall through to D1-only response if both upstream origins fail
     }
+
+    const d1Only = mergeSponsorsWithProfiles(null, savedProfiles, targetCount)
+    return new Response(JSON.stringify(d1Only), {
+      status: 200,
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+      },
+    })
   }
 
   const headers = new Headers(context.request.headers)
@@ -74,41 +131,6 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   }
 
   const upstream = await fetch(target.toString(), init)
-
-  // Server-side baseline augmentation for GET /api/sponsors/current
-  if (
-    context.request.method === 'GET' &&
-    incoming.pathname.endsWith('/api/sponsors/current') &&
-    upstream.ok
-  ) {
-    try {
-      const data = (await upstream.json()) as any
-      const baseline = parseInt(context.env.SPONSOR_BASELINE || String(DEFAULT_BASELINE), 10) || DEFAULT_BASELINE
-      const targetCount = parseInt(context.env.SPONSOR_TARGET || String(DEFAULT_TARGET), 10) || DEFAULT_TARGET
-      const realTotal = typeof data?.total === 'number' ? data.total : (Array.isArray(data?.sponsors) ? data.sponsors.length : 0)
-      const combinedTotal = baseline + realTotal
-
-      const augmented = {
-        ...data,
-        sponsors: data?.sponsors || [],
-        total: combinedTotal,
-        target: targetCount,
-      }
-
-      const responseHeaders = new Headers(upstream.headers)
-      responseHeaders.set('content-type', 'application/json; charset=utf-8')
-      responseHeaders.delete('content-encoding')
-      responseHeaders.delete('content-length')
-
-      return new Response(JSON.stringify(augmented), {
-        status: upstream.status,
-        headers: responseHeaders,
-      })
-    } catch {
-      // Fallback to upstream response if JSON parsing fails
-    }
-  }
-
   const responseHeaders = new Headers(upstream.headers)
   responseHeaders.delete('content-encoding')
   responseHeaders.delete('content-length')

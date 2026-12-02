@@ -1,0 +1,13 @@
+name = "cuan-landing"
+compatibility_date = "2026-11-11"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "SPONSORS_DB"
+database_name = "cuan-sponsors"
+database_id = "80c7f051-6ed5-41c2-bab7-67f24d06b7b0"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "SPONSOR_LOGOS_KV"
+id = "322b00b74ae24489b45fd134bea6517f"

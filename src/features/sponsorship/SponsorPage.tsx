@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Sparkles, ArrowRight } from 'lucide-react'
 import { Navbar } from '../../components/layout/Navbar'
@@ -37,20 +37,25 @@ export function SponsorPage() {
   const profileRef = useRef<HTMLDivElement>(null)
 
   const statusParam = searchParams.get('status')
+  const urlTokenParam = searchParams.get('token') || ''
   const isReturnFromCheckout =
     statusParam === 'pending' ||
     statusParam === 'success' ||
     Boolean(searchParams.get('order_id'))
 
   const [isProfileFormOpen, setIsProfileFormOpen] = useState<boolean>(() => {
+    const hasSavedToken =
+      typeof window !== 'undefined' && Boolean(localStorage.getItem('cuan_sponsor_edit_token'))
     return (
+      Boolean(urlTokenParam) ||
+      hasSavedToken ||
       searchParams.get('action') === 'profile' ||
       (typeof window !== 'undefined' && window.location.hash === '#profile')
     )
   })
 
-  useEffect(() => {
-    fetch('/api/sponsors/current')
+  const refreshSponsors = useCallback(() => {
+    fetch('/api/sponsors/current', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.sponsors && Array.isArray(data.sponsors)) {
@@ -65,6 +70,10 @@ export function SponsorPage() {
       })
       .catch(() => null)
   }, [])
+
+  useEffect(() => {
+    refreshSponsors()
+  }, [refreshSponsors])
 
   // Smooth scroll to anchor if URL contains hash (e.g. #directory, #checkout, or #profile)
   useEffect(() => {
@@ -142,6 +151,10 @@ export function SponsorPage() {
               isReturnBanner={true}
               initialOrderId={searchParams.get('order_id') || ''}
               initialEmail={searchParams.get('email') || ''}
+              initialToken={urlTokenParam}
+              onSuccess={() => {
+                refreshSponsors()
+              }}
             />
           </div>
         )}
@@ -163,6 +176,10 @@ export function SponsorPage() {
           >
             {isProfileFormOpen ? (
               <SponsorProfileForm
+                initialToken={urlTokenParam}
+                onSuccess={() => {
+                  refreshSponsors()
+                }}
                 onCancel={() => setIsProfileFormOpen(false)}
               />
             ) : (
