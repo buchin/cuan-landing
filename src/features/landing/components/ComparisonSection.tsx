@@ -84,9 +84,6 @@ export function ComparisonSection() {
     >
       <div className="mx-auto max-w-6xl">
         <div className="max-w-3xl">
-          <div className="mb-3 text-2xs sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <span>{t('Mengapa Cuan Berbeda?')}</span>
-          </div>
           <h2
             id="comparison-title"
             className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl"

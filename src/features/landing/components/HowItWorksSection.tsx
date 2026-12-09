@@ -22,9 +22,6 @@ export function HowItWorksSection() {
     >
       <div className="mx-auto max-w-6xl">
         <div className="max-w-3xl">
-          <div className="mb-3 text-2xs sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <span>{t('Cara kerja Cuan')}</span>
-          </div>
           <h2
             id="how-title"
             className="font-display text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl"
