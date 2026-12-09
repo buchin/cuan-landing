@@ -5,7 +5,6 @@ import { GithubNoticeModal } from '../../components/common/GithubNoticeModal'
 import { SeoHead } from '../../components/common/SeoHead'
 import { useLanguage } from '../../context/LanguageContext'
 import { HeroSection } from './components/HeroSection'
-import { EcosystemStrip } from './components/EcosystemStrip'
 import { ProblemSection } from './components/ProblemSection'
 import { HowItWorksSection } from './components/HowItWorksSection'
 import { PillarsSection } from './components/PillarsSection'
@@ -52,35 +51,32 @@ export function LandingPage() {
         {/* 2. Hero Section */}
         <HeroSection />
 
-        {/* 3. Ecosystem Strip */}
-        <EcosystemStrip />
-
-        {/* 4. Problem & Agitate */}
+        {/* 3. Problem & Agitate */}
         <ProblemSection />
 
-        {/* 5. How It Works (Chat & Whisper -> Approval -> Done with Draft) */}
+        {/* 4. How It Works (Chat & Whisper -> Approval -> Done with Draft) */}
         <HowItWorksSection />
 
-        {/* 6. 5 Value Pillars */}
+        {/* 5. 5 Value Pillars */}
         <PillarsSection />
 
-        {/* 7. Factual Comparison */}
+        {/* 6. Factual Comparison */}
         <ComparisonSection />
 
-        {/* 8. Open Ecosystem & MCP */}
+        {/* 7. Open Ecosystem & MCP */}
         <McpSection />
 
-        {/* 9. Founding Backers Callout */}
+        {/* 8. Founding Backers Callout */}
         <FoundingBackersSection />
 
-        {/* 10. Final CTA & Waiting List */}
+        {/* 9. Final CTA & Waiting List */}
         <FinalCtaSection emailInputRef={emailInputRef} />
       </main>
 
-      {/* 11. Global Footer */}
+      {/* 10. Global Footer */}
       <Footer onOpenGithubModal={() => setShowGithubModal(true)} />
 
-      {/* 12. Shared GitHub Notice Modal */}
+      {/* 11. Shared GitHub Notice Modal */}
       <GithubNoticeModal
         isOpen={showGithubModal}
         onClose={() => setShowGithubModal(false)}

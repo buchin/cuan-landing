@@ -20,20 +20,24 @@ if (!landingJsFile) {
 const landingJsContent = fs.readFileSync(path.join(assetsDir, landingJsFile), 'utf-8')
 const allJsContent = jsFiles.map(f => fs.readFileSync(path.join(assetsDir, f), 'utf-8')).join('\n')
 
-// 1. Section Ordering Check (Hero -> Ecosystem Strip -> Problem -> How-It-Works)
-console.log('1. Checking Section Order in LandingPage Chunk (Hero -> Ecosystem -> Problem -> How-It-Works)...')
-const ecoIndex = landingJsContent.indexOf('id:"ecosystem-strip"')
+// 1. Section Ordering Check + Legacy Ecosystem Strip Removal
+console.log('1. Checking Section Order and removed Ecosystem Strip (Problem -> How-It-Works -> Ecosystem)...')
+const ecoStripIndex = landingJsContent.indexOf('id:"ecosystem-strip"')
 const problemIndex = landingJsContent.indexOf('id:"problem"')
 const howIndex = landingJsContent.indexOf('id:"how-it-works"')
+const ecosystemIndex = landingJsContent.indexOf('id:"ecosystem"')
 
-console.log(`Ecosystem index: ${ecoIndex}, Problem index: ${problemIndex}, How-it-works index: ${howIndex}`)
-if (problemIndex === -1 || ecoIndex === -1 || howIndex === -1) {
+console.log(`Legacy ecosystem-strip index: ${ecoStripIndex}, Problem index: ${problemIndex}, How-it-works index: ${howIndex}, Ecosystem index: ${ecosystemIndex}`)
+if (ecoStripIndex !== -1) {
+  throw new Error('Legacy #ecosystem-strip section is still present in LandingPage bundle chunk')
+}
+if (problemIndex === -1 || howIndex === -1 || ecosystemIndex === -1) {
   throw new Error('Missing section IDs in LandingPage bundle chunk')
 }
-if (!(ecoIndex < problemIndex && problemIndex < howIndex)) {
-  throw new Error(`Section ordering violated! Expected eco < problem < how, got ${ecoIndex}, ${problemIndex}, ${howIndex}`)
+if (!(problemIndex < howIndex && howIndex < ecosystemIndex)) {
+  throw new Error(`Section ordering violated! Expected problem < how < ecosystem, got ${problemIndex}, ${howIndex}, ${ecosystemIndex}`)
 }
-console.log('✓ Section ordering verified in bundle (Hero -> Ecosystem -> Problem -> How-It-Works)!')
+console.log('✓ Legacy Ecosystem Strip absent; section ordering verified (Problem -> How-It-Works -> Ecosystem)!')
 
 // 2. Platforms Check
 console.log('2. Checking Ecosystem Platforms...')
