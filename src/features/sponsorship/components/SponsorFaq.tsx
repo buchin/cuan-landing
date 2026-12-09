@@ -38,10 +38,6 @@ export function SponsorFaq() {
   return (
     <section id="faq" className="mx-auto max-w-3xl px-4 sm:px-8 mb-20 scroll-mt-20">
       <div className="text-center max-w-2xl mx-auto mb-8 space-y-2">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground mb-1">
-          <HelpCircle className="h-3.5 w-3.5 text-primary shrink-0" />
-          <span>{t('Tanya Jawab')}</span>
-        </div>
         <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
           {t('Pertanyaan yang Sering Diajukan')}
         </h2>

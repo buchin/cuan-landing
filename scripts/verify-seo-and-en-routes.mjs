@@ -1,12 +1,15 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { createRequire } from 'node:module'
 import { preview } from 'vite'
-import { chromium } from '/Users/buchin/Repos/cuan-landing/node_modules/playwright/index.mjs'
 
-const outputDir = '/Users/buchin/.gemini/antigravity-cli/brain/7caad0f1-212c-4a22-960f-48ac044a12c4/screenshots'
+const require = createRequire(import.meta.url)
+const { chromium } = require(process.env.CUAN_BROWSER_MODULE || 'playwright-core')
+
+const outputDir = process.env.CUAN_TASK_ARTIFACTS_DIR || path.join(process.cwd(), '.verify-artifacts')
 await fs.mkdir(outputDir, { recursive: true })
 
-const landingRoot = '/Users/buchin/Repos/cuan-landing'
+const landingRoot = process.cwd()
 const server = await preview({
   root: landingRoot,
   preview: { host: '127.0.0.1', port: 0, open: false },
@@ -115,14 +118,14 @@ try {
   })
   console.log('Captured seo-09-social-media-automation-desktop.png')
 
-  // Capture the authentic deliverable card
-  const proofCard = page.locator('#social-approval')
+  // Capture the documented social media workflow content
+  const proofCard = page.locator('#wip-status')
   await proofCard.scrollIntoViewIfNeeded()
   await page.waitForTimeout(400)
   await page.screenshot({
-    path: path.join(outputDir, 'seo-12-social-media-deliverable-proof.png'),
+    path: path.join(outputDir, 'seo-12-social-media-docs-content.png'),
   })
-  console.log('Captured seo-12-social-media-deliverable-proof.png')
+  console.log('Captured seo-12-social-media-docs-content.png')
 
   // 8. Test Example Section: WordPress Niche Site
   await page.goto(`${baseUrl}/docs/wordpress-niche-site`, { waitUntil: 'networkidle' })

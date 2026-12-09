@@ -63,7 +63,7 @@ async function run() {
     console.log('--- Checking Hero Section ---')
     const heroTitle = await desktopPage.locator('#landing-title').innerText()
     console.log('Observed Hero Title:', heroTitle)
-    if (!heroTitle.includes('Kembangin Proyek Digital dari Ide sampai Cuan')) {
+    if (!heroTitle.includes('AI untuk Kelola Aset Digital')) {
       throw new Error(`Unexpected hero title: ${heroTitle}`)
     }
 
@@ -76,7 +76,7 @@ async function run() {
     const problemSection = desktopPage.locator('#problem')
     await problemSection.scrollIntoViewIfNeeded()
     const problemText = await problemSection.innerText()
-    if (!problemText.includes('Punya segudang ide bisnis, tapi sering mentok di urusan teknis?')) {
+    if (!problemText.includes('Punya segudang ide proyek digital, tapi sering mentok di urusan teknis?')) {
       throw new Error('Problem section title missing')
     }
     console.log('Verified: Problem section is placed directly after Hero!')
@@ -119,16 +119,16 @@ async function run() {
     if (!demoContent.includes('Satu Obrolan, Langsung Menjadi Pekerjaan Nyata')) {
       throw new Error('Section 3 heading missing')
     }
-    if (!demoContent.includes('file script katalog produk $39')) {
+    if (!demoContent.includes('@cuan pembeli ini lapor tautan unduhan produk digitalnya error 403')) {
       throw new Error('Step 1 chat prompt missing')
     }
-    if (!demoContent.includes('Pasang Script Marketplace & Konfigurasi Server')) {
+    if (!demoContent.includes('Perbaiki Izin Akses Berkas & Buat Draf Balasan')) {
       throw new Error('Step 2 approval plan title missing')
     }
-    if (!demoContent.includes('Script Marketplace Berhasil Terpasang & Aktif')) {
+    if (!demoContent.includes('Izin Akses Berkas & Link Unduhan Berhasil Aktif')) {
       throw new Error('Step 3 result title missing')
     }
-    if (!demoContent.includes('Live Terminal')) {
+    if (!demoContent.includes('Terminal Langsung')) {
       throw new Error('Step 3 Live Terminal button missing')
     }
     if (!demoContent.includes('Ringkasan Hasil')) {

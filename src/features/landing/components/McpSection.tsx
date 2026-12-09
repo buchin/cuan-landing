@@ -66,13 +66,6 @@ export function McpSection() {
     >
       <div className="mx-auto max-w-6xl">
         <div className="max-w-3xl">
-          <div className="mb-3 text-2xs sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <span>
-              {language === 'id'
-                ? 'Ekosistem Terbuka & Integrasi Alat Bisnis'
-                : 'Open Ecosystem & Business Tool Integrations'}
-            </span>
-          </div>
           <h2
             id="ecosystem-title"
             className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl"
