@@ -5,7 +5,38 @@ import {
   Check,
   Copy,
 } from 'lucide-react'
+import {
+  WordPressIcon,
+  WooCommerceIcon,
+  EnvatoIcon,
+  GithubIcon,
+  GhostIcon,
+  LaravelIcon,
+  CloudflareIcon,
+  YouTubeIcon,
+  TikTokIcon,
+  InstagramIcon,
+  PinterestIcon,
+  TelegramIcon,
+  DiscordIcon,
+} from '../../../components/brand/BrandIcons'
 import { useLanguage } from '../../../context/LanguageContext'
+
+const platformLogos = [
+  { name: 'WordPress', color: 'hover:text-[#21759B]', Icon: WordPressIcon },
+  { name: 'WooCommerce', color: 'hover:text-[#96588A]', Icon: WooCommerceIcon },
+  { name: 'CodeCanyon', color: 'hover:text-[#82B541]', Icon: EnvatoIcon },
+  { name: 'GitHub', color: 'hover:text-black dark:hover:text-white', Icon: GithubIcon },
+  { name: 'Ghost', color: 'hover:text-[#15171A] dark:hover:text-white', Icon: GhostIcon },
+  { name: 'Laravel', color: 'hover:text-[#FF2D20]', Icon: LaravelIcon },
+  { name: 'Cloudflare', color: 'hover:text-[#F38020]', Icon: CloudflareIcon },
+  { name: 'YouTube', color: 'hover:text-[#FF0000]', Icon: YouTubeIcon },
+  { name: 'TikTok', color: 'hover:text-[#FE2C55]', Icon: TikTokIcon },
+  { name: 'Reels', color: 'hover:text-[#E4405F]', Icon: InstagramIcon },
+  { name: 'Pinterest', color: 'hover:text-[#BD081C]', Icon: PinterestIcon },
+  { name: 'Telegram', color: 'hover:text-[#24A1DE]', Icon: TelegramIcon },
+  { name: 'Discord', color: 'hover:text-[#5865F2]', Icon: DiscordIcon },
+]
 
 export function HeroSection() {
   const { t } = useLanguage()
@@ -58,8 +89,28 @@ export function HeroSection() {
           {t('Dari website, blog, toko online, konten sosmed, hingga custom script — Cuan bantu jalankan berbagai proyek digital Anda di server sendiri.')}
         </p>
 
+        {/* Calm Monochrome Platform Logo Wall */}
+        <div
+          id="hero-platform-logos"
+          role="list"
+          aria-label={t('Ekosistem Project')}
+          className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 sm:gap-x-5 max-w-2xl mx-auto"
+        >
+          {platformLogos.map(({ name, color, Icon: BrandSvg }) => (
+            <span
+              key={name}
+              role="listitem"
+              aria-label={name}
+              title={name}
+              className={`inline-flex items-center justify-center text-muted-foreground transition-colors duration-200 ${color}`}
+            >
+              <BrandSvg className="h-5 w-5 shrink-0" />
+            </span>
+          ))}
+        </div>
+
         {/* Quick Install Box (Single Primary CTA) & Supporting Links */}
-        <div className="mt-8 max-w-xl mx-auto w-full">
+        <div id="quick-install" className="mt-8 max-w-xl mx-auto w-full">
           <div className="group relative flex items-center justify-between rounded-xl border border-border/80 bg-card p-1.5 sm:p-2 shadow-xs transition-all hover:border-border">
             <div className="flex items-center gap-2 min-w-0 flex-1 px-2.5 py-1 text-left overflow-x-auto scrollbar-none">
               <span className="font-mono text-xs sm:text-sm font-semibold text-muted-foreground/60 select-none">

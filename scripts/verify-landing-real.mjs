@@ -67,6 +67,57 @@ async function run() {
       throw new Error(`Unexpected hero title: ${heroTitle}`)
     }
 
+    // 1.1b Hero Platform Logo Row (calm monochrome wall above Quick Install)
+    console.log('\n--- Checking Hero Platform Logo Row ---')
+    const expectedHeroLogos = ['WordPress', 'WooCommerce', 'CodeCanyon', 'GitHub', 'Ghost', 'Laravel', 'Cloudflare', 'YouTube', 'TikTok', 'Reels', 'Pinterest', 'Telegram', 'Discord']
+    const heroLogos = desktopPage.locator('#hero-platform-logos')
+    if (!(await heroLogos.isVisible())) {
+      throw new Error('Hero platform logo row is not visible')
+    }
+    const heroLogoInsideHero = await heroLogos.evaluate((el) => Boolean(el.closest('section[aria-labelledby="landing-title"]')))
+    if (!heroLogoInsideHero) {
+      throw new Error('Hero platform logo row is not inside the hero section')
+    }
+    const heroLogoCount = await heroLogos.locator('[role="listitem"]').count()
+    if (heroLogoCount !== expectedHeroLogos.length) {
+      throw new Error(`Expected ${expectedHeroLogos.length} hero logos, got ${heroLogoCount}`)
+    }
+    for (const name of expectedHeroLogos) {
+      if ((await heroLogos.locator(`[aria-label="${name}"]`).count()) !== 1) {
+        throw new Error(`Missing hero platform logo: ${name}`)
+      }
+      console.log(`Verified hero platform logo present: ${name}`)
+    }
+
+    const heroLogoChrome = await heroLogos.locator('[role="listitem"]').first().evaluate((el) => {
+      const s = getComputedStyle(el)
+      return { background: s.backgroundColor, borderWidth: s.borderTopWidth }
+    })
+    if (heroLogoChrome.background !== 'rgba(0, 0, 0, 0)' || parseFloat(heroLogoChrome.borderWidth) !== 0) {
+      throw new Error(`Hero logo row must stay chrome-free (no card/badge): ${JSON.stringify(heroLogoChrome)}`)
+    }
+    const wpLogo = heroLogos.locator('[aria-label="WordPress"]')
+    const wpBaseColor = await wpLogo.evaluate((el) => getComputedStyle(el).color)
+    await wpLogo.hover()
+    await desktopPage.waitForTimeout(400)
+    const wpHoverColor = await wpLogo.evaluate((el) => getComputedStyle(el).color)
+    await desktopPage.mouse.move(0, 0)
+    if (wpBaseColor === wpHoverColor || !wpHoverColor.includes('33, 117, 155')) {
+      throw new Error(`Expected calm muted logo with official WordPress hover tint, base=${wpBaseColor}, hover=${wpHoverColor}`)
+    }
+    console.log(`Verified: calm muted logo (${wpBaseColor}) adopts official brand hover tint (${wpHoverColor}).`)
+
+    const heroSubheadlineBox = await desktopPage.locator('#landing-title + p').boundingBox()
+    const heroLogoBox = await heroLogos.boundingBox()
+    const quickInstallBox = await desktopPage.locator('#quick-install').boundingBox()
+    if (!heroSubheadlineBox || !heroLogoBox || !quickInstallBox) {
+      throw new Error('Unable to measure hero layout boxes')
+    }
+    if (!(heroSubheadlineBox.y + heroSubheadlineBox.height <= heroLogoBox.y && heroLogoBox.y + heroLogoBox.height <= quickInstallBox.y)) {
+      throw new Error(`Hero logo row is not between subheadline and quick install (sub=)${heroSubheadlineBox.y}+${heroSubheadlineBox.height}, logos=${heroLogoBox.y}+${heroLogoBox.height}, install=${quickInstallBox.y}`)
+    }
+    console.log('Verified: hero logo row sits between subheadline and Quick Install box.')
+
     const heroScreenshot = path.join(artifactsDir, 'desktop-01-hero.png')
     await desktopPage.screenshot({ path: heroScreenshot, clip: { x: 0, y: 0, width: 1440, height: 850 } })
     console.log('Saved:', heroScreenshot)
@@ -220,6 +271,37 @@ async function run() {
     await mobilePage.screenshot({ path: mobileHeroScreenshot, clip: { x: 0, y: 0, width: 390, height: 750 } })
     console.log('Saved:', mobileHeroScreenshot)
 
+    // Mobile Hero Platform Logo Row
+    const mobileHeroLogos = mobilePage.locator('#hero-platform-logos')
+    if (!(await mobileHeroLogos.isVisible())) {
+      throw new Error('Hero platform logo row is not visible at 390px')
+    }
+    const mobileLogoCount = await mobileHeroLogos.locator('[role="listitem"]').count()
+    if (mobileLogoCount !== 13) {
+      throw new Error(`Expected 13 hero logos at 390px, got ${mobileLogoCount}`)
+    }
+    const mobileSubheadlineBox = await mobilePage.locator('#landing-title + p').boundingBox()
+    const mobileLogoBox = await mobileHeroLogos.boundingBox()
+    const mobileInstallBox = await mobilePage.locator('#quick-install').boundingBox()
+    if (!mobileSubheadlineBox || !mobileLogoBox || !mobileInstallBox) {
+      throw new Error('Unable to measure mobile hero layout boxes at 390px')
+    }
+    if (!(mobileSubheadlineBox.y + mobileSubheadlineBox.height <= mobileLogoBox.y && mobileLogoBox.y + mobileLogoBox.height <= mobileInstallBox.y)) {
+      throw new Error('Hero logo row is not between subheadline and Quick Install box at 390px')
+    }
+    const mobileLogoOverflow = await mobileHeroLogos.evaluate((el) => el.scrollWidth - el.clientWidth)
+    if (mobileLogoOverflow > 1) {
+      throw new Error(`Hero logo row overflows its container at 390px (${mobileLogoOverflow}px)`)
+    }
+    const mobileIconBounds = await mobileHeroLogos.locator('svg').evaluateAll((els) => els.map((el) => {
+      const box = el.getBoundingClientRect()
+      return { left: box.left, right: box.right, width: box.width, height: box.height }
+    }))
+    if (mobileIconBounds.length !== 13 || mobileIconBounds.some((b) => b.width <= 0 || b.height <= 0 || b.left < 0 || b.right > 390)) {
+      throw new Error('Hero logo icons are clipped or missing at 390px')
+    }
+    console.log('Verified: hero logo row is visible, wraps cleanly and sits above Quick Install at 390px.')
+
     // Mobile Ecosystem
     const mobileEcoSection = mobilePage.locator('#ecosystem-strip')
     await mobileEcoSection.scrollIntoViewIfNeeded()
@@ -247,6 +329,62 @@ async function run() {
     console.log('Saved:', mobileFullScreenshot)
 
     await mobileContext.close()
+
+    // ==========================================
+    // 3. SMALL MOBILE VERIFICATION (375px)
+    // ==========================================
+    console.log('\n=== RUNNING SMALL MOBILE VERIFICATION (375px) ===')
+    const smallContext = await browser.newContext({
+      viewport: { width: 375, height: 812 },
+      deviceScaleFactor: 3,
+      isMobile: true,
+      hasTouch: true,
+    })
+    const smallPage = await smallContext.newPage()
+    await smallPage.goto('http://127.0.0.1:4173', { waitUntil: 'networkidle' })
+
+    const smallScrollWidth = await smallPage.evaluate(() => document.documentElement.scrollWidth)
+    const smallClientWidth = await smallPage.evaluate(() => document.documentElement.clientWidth)
+    console.log(`Small mobile width check: clientWidth=${smallClientWidth}, scrollWidth=${smallScrollWidth}`)
+    if (smallScrollWidth > smallClientWidth) {
+      throw new Error(`Horizontal overflow detected at 375px (${smallScrollWidth} > ${smallClientWidth})`)
+    }
+
+    const smallHeroLogos = smallPage.locator('#hero-platform-logos')
+    if (!(await smallHeroLogos.isVisible())) {
+      throw new Error('Hero platform logo row is not visible at 375px')
+    }
+    const smallLogoCount = await smallHeroLogos.locator('[role="listitem"]').count()
+    if (smallLogoCount !== 13) {
+      throw new Error(`Expected 13 hero logos at 375px, got ${smallLogoCount}`)
+    }
+    const smallSubheadlineBox = await smallPage.locator('#landing-title + p').boundingBox()
+    const smallLogoBox = await smallHeroLogos.boundingBox()
+    const smallInstallBox = await smallPage.locator('#quick-install').boundingBox()
+    if (!smallSubheadlineBox || !smallLogoBox || !smallInstallBox) {
+      throw new Error('Unable to measure small mobile hero layout boxes at 375px')
+    }
+    if (!(smallSubheadlineBox.y + smallSubheadlineBox.height <= smallLogoBox.y && smallLogoBox.y + smallLogoBox.height <= smallInstallBox.y)) {
+      throw new Error('Hero logo row is not between subheadline and Quick Install box at 375px')
+    }
+    const smallLogoOverflow = await smallHeroLogos.evaluate((el) => el.scrollWidth - el.clientWidth)
+    if (smallLogoOverflow > 1) {
+      throw new Error(`Hero logo row overflows its container at 375px (${smallLogoOverflow}px)`)
+    }
+    const smallIconBounds = await smallHeroLogos.locator('svg').evaluateAll((els) => els.map((el) => {
+      const box = el.getBoundingClientRect()
+      return { left: box.left, right: box.right, width: box.width, height: box.height }
+    }))
+    if (smallIconBounds.length !== 13 || smallIconBounds.some((b) => b.width <= 0 || b.height <= 0 || b.left < 0 || b.right > 375)) {
+      throw new Error('Hero logo icons are clipped or missing at 375px')
+    }
+
+    const smallHeroScreenshot = path.join(artifactsDir, 'mobile-375px-hero.png')
+    await smallPage.screenshot({ path: smallHeroScreenshot, clip: { x: 0, y: 0, width: 375, height: 750 } })
+    console.log('Saved:', smallHeroScreenshot)
+    console.log('Verified: hero logo row wraps cleanly with zero horizontal overflow at 375px.')
+    await smallContext.close()
+
     await browser.close()
 
     console.log('\n======================================================')
