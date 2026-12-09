@@ -71,12 +71,6 @@ export function HeroSection() {
       aria-labelledby="landing-title"
     >
       <div className="mx-auto max-w-3xl">
-        {/* Calm Public Alpha eyebrow */}
-        <div className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground mb-5">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
-          <span>{t('Public Alpha · Repositori Cuan Resmi Dibuka di GitHub')}</span>
-        </div>
-
         <h1
           id="landing-title"
           className="text-4xl sm:text-5xl md:text-6xl lg:leading-[1.12] tracking-tight text-foreground max-w-3xl mx-auto"
