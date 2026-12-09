@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import {
-  Sparkles,
   CheckCircle2,
   AlertCircle,
   Globe,
@@ -43,12 +42,19 @@ interface SponsorProfileFormProps {
   onCancel?: () => void
 }
 
+function getProfilePath(): string {
+  if (typeof window === 'undefined') return '/sponsor/profile'
+  return window.location.pathname === '/en' || window.location.pathname.startsWith('/en/')
+    ? '/en/sponsor/profile'
+    : '/sponsor/profile'
+}
+
 function parseTokenInput(raw: string): string {
   const trimmed = raw.trim()
   if (!trimmed) return ''
   try {
     if (trimmed.includes('://') || trimmed.includes('token=')) {
-      const url = new URL(trimmed.startsWith('http') ? trimmed : `https://cuan.work/sponsor${trimmed.startsWith('?') ? trimmed : `?${trimmed}`}`)
+      const url = new URL(trimmed.startsWith('http') ? trimmed : `https://cuan.work/sponsor/profile${trimmed.startsWith('?') ? trimmed : `?${trimmed}`}`)
       const qp = url.searchParams.get('token')
       if (qp) return qp.trim()
     }
@@ -145,7 +151,7 @@ export function SponsorProfileForm({
     setIsEditMode(true)
     if (typeof window !== 'undefined') {
       localStorage.setItem(SPONSOR_TOKEN_STORAGE_KEY, tokenValue)
-      setSavedEditUrl(`${window.location.origin}/sponsor?token=${encodeURIComponent(tokenValue)}#profile`)
+      setSavedEditUrl(`${window.location.origin}${getProfilePath()}?token=${encodeURIComponent(tokenValue)}`)
     }
     updateBrowserUrlToken(tokenValue)
   }, [])
@@ -466,7 +472,7 @@ export function SponsorProfileForm({
       const effectiveEditUrl =
         result.edit_url ||
         (returnedToken && typeof window !== 'undefined'
-          ? `${window.location.origin}/sponsor?token=${encodeURIComponent(returnedToken)}#profile`
+          ? `${window.location.origin}${getProfilePath()}?token=${encodeURIComponent(returnedToken)}`
           : '')
 
       if (effectiveEditUrl) {
@@ -646,13 +652,7 @@ export function SponsorProfileForm({
     >
       {/* Header */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span>
-              {isEditMode ? t('Mode Edit Profil Teridentifikasi') : t('Formulir Profil Mandiri Sponsor')}
-            </span>
-          </div>
+        <div className="flex items-center justify-end gap-2">
           <div className="flex items-center gap-2">
             {isEditMode && (
               <button
@@ -838,7 +838,7 @@ export function SponsorProfileForm({
               />
             </div>
             <p className="text-2xs text-muted-foreground leading-relaxed">
-              {t('Diperlukan untuk invite kolaborator private repo GitHub.')}
+              {t('Username GitHub yang terhubung dengan profil sponsor Anda.')}
             </p>
           </div>
         </div>

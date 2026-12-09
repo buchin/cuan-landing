@@ -415,7 +415,7 @@ export const onRequestPost: PagesFunction<SponsorEnv> = async (context) => {
     const emailMd5 = md5Hex(email)
 
     let dojoSponsorId: string | null = null
-    let amountIdr = 100000
+    let amountIdr = 300000
     let paidAt: string | null = null
     let effectiveWebsite = validated.values.website_url
     let effectiveSlogan = validated.values.slogan
@@ -427,7 +427,7 @@ export const onRequestPost: PagesFunction<SponsorEnv> = async (context) => {
       const dojoMatch = findDojoSponsorMatch(dojoData.sponsors, emailMd5)
       if (dojoMatch) {
         dojoSponsorId = String(dojoMatch.id)
-        amountIdr = dojoMatch.amount_idr || 100000
+        amountIdr = dojoMatch.amount_idr || 300000
         paidAt = dojoMatch.paid_at || null
         if (!effectiveWebsite && body.website_url === undefined && dojoMatch.website_url) {
           effectiveWebsite = dojoMatch.website_url
@@ -482,7 +482,7 @@ export const onRequestPost: PagesFunction<SponsorEnv> = async (context) => {
     await insertProfile(context.env.SPONSORS_DB, row)
 
     const incomingOrigin = new URL(context.request.url).origin
-    const editUrl = `${incomingOrigin}/sponsor?token=${encodeURIComponent(editToken)}#profile`
+    const editUrl = `${incomingOrigin}/sponsor/profile?token=${encodeURIComponent(editToken)}`
     const publicProfile = toPublicProfile(row)
 
     return json(

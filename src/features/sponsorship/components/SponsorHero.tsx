@@ -1,4 +1,4 @@
-import { ArrowRight, Globe, Sparkles, Star, ExternalLink, AlertTriangle, UserCheck } from 'lucide-react'
+import { Globe } from 'lucide-react'
 import {
   BcaIcon,
   StripeIcon,
@@ -10,15 +10,11 @@ import { useLanguage } from '../../../context/LanguageContext'
 import { SPONSORWARE_TARGET } from '../types'
 
 interface SponsorHeroProps {
-  onScrollToCheckout: () => void
-  onOpenProfileForm?: () => void
   sponsorCount?: number
   target?: number
 }
 
 export function SponsorHero({
-  onScrollToCheckout,
-  onOpenProfileForm,
   sponsorCount = 100,
   target = SPONSORWARE_TARGET,
 }: SponsorHeroProps) {
@@ -30,15 +26,6 @@ export function SponsorHero({
     <>
       {/* Hero Section */}
       <section className="mx-auto max-w-4xl px-4 pt-10 pb-8 text-center sm:px-8 sm:pt-14 sm:pb-10">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-800 dark:text-emerald-300 mb-4 shadow-2xs">
-          <Sparkles className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>
-            {isTargetMet
-              ? t('🎉 Target 100 Sponsor Tercapai (100%) · Repositori Publik Dibuka (Public Alpha)')
-              : t('Sponsorware · Target 100 Sponsor')}
-          </span>
-        </div>
-
         <h1 className="text-3xl sm:text-5xl md:text-6xl lg:leading-[1.12] tracking-tight text-foreground text-balance">
           {isTargetMet ? (
             <>
@@ -60,10 +47,10 @@ export function SponsorHero({
         <p className="mt-4 text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto text-balance">
           {isTargetMet
             ? t(
-                'Berkat 100 Founding Backers yang luar biasa, repositori Cuan resmi dibuka untuk publik sebagai Public Alpha (Developer Preview). Dukung pengembangan aktif untuk mendapatkan hak kolaborator private repo, patch release lebih awal, dan penempatan permanen di Wall of Fame.',
+                'Berkat 100 Founding Backers yang luar biasa, repositori Cuan resmi dibuka untuk publik sebagai Public Alpha (Developer Preview). Dukung pengembangan aktif untuk mendapatkan penempatan permanen di Wall of Fame.',
               )
             : t(
-                'Script Cuan saat ini dalam tahap pengembangan aktif dan akan dirilis gratis di GitHub saat 100 sponsor komunitas terpenuhi. Dukung mulai Rp 100.000 (Bayar Suka-Suka) untuk mencoba akses private repo v0.9 hari ini.',
+                'Script Cuan saat ini dalam tahap pengembangan aktif dan akan dirilis gratis di GitHub saat 100 sponsor komunitas terpenuhi. Dukung mulai Rp 300.000 (Bayar Suka-Suka) untuk tercatat permanen sebagai Founding Backer di Wall of Fame.',
               )}
         </p>
 
@@ -95,56 +82,6 @@ export function SponsorHero({
           </div>
         </div>
 
-        {/* Public Alpha Stability Notice Callout */}
-        <div className="max-w-xl mx-auto mb-6 rounded-xl border border-amber-500/40 bg-amber-500/5 dark:bg-amber-500/10 px-4 py-2.5 text-left text-xs text-muted-foreground">
-          <div className="flex items-start gap-2.5">
-            <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-            <p className="text-foreground/85 leading-relaxed">
-              <strong className="text-foreground">{t('Notice Kestabilan (Fase Alpha):')}</strong>{' '}
-              {t(
-                'Cuan masih berstatus Public Alpha (Developer Preview) dan belum stabil untuk operasional bisnis utama (*production*). Kami mengajak komunitas untuk ikut mencoba, mengeksplorasi kode, dan melaporkan kendala/bug di GitHub Issues.',
-              )}
-            </p>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <a
-            href="https://github.com/buchin/cuan"
-            target="_blank"
-            rel="noreferrer"
-            className="action-primary w-full sm:w-auto min-h-11 px-6 text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
-          >
-            <Star className="h-4 w-4 fill-current text-amber-300" />
-            <span>{t('Buka buchin/cuan di GitHub ⭐')}</span>
-            <ExternalLink className="h-3.5 w-3.5 opacity-80" />
-          </a>
-          <a
-            href="#directory"
-            className="action-secondary min-h-11 px-5 text-sm font-semibold inline-flex items-center gap-2"
-          >
-            <span>{t('Wall of Fame 100 Backer')}</span>
-          </a>
-          <button
-            type="button"
-            onClick={onScrollToCheckout}
-            className="action-secondary min-h-11 px-5 text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
-          >
-            <span>{t('Dukung Proyek (Sponsor Baru)')}</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
-          {onOpenProfileForm && (
-            <button
-              type="button"
-              onClick={onOpenProfileForm}
-              className="action-secondary min-h-11 px-5 text-sm font-semibold inline-flex items-center gap-2 cursor-pointer border-emerald-500/40 text-emerald-800 dark:text-emerald-300 hover:border-emerald-500/60"
-            >
-              <UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              <span>{t('Lengkapi Profil Sponsor')}</span>
-            </button>
-          )}
-        </div>
       </section>
 
       {/* Value Highlights Cards */}
@@ -158,11 +95,11 @@ export function SponsorHero({
                 <Globe className="h-5 w-5 text-foreground/80 shrink-0" strokeWidth={1.75} aria-label="cuan.work" />
               </div>
               <h3 className="font-display text-sm sm:text-base font-bold text-foreground">
-                {t('Hak Kolaborator & Early Patch')}
+                {t('Wall of Fame Permanen')}
               </h3>
               <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 {t(
-                  'Akses kolaborator private repo GitHub, patch release lebih awal untuk perbaikan dan fitur baru, serta branch pengembangan internal.',
+                  'Pencantuman permanen logo brand & backlink dofollow di Wall of Fame cuan.work, serta README GitHub resmi Cuan.',
                 )}
               </p>
             </div>
@@ -176,11 +113,11 @@ export function SponsorHero({
                 <SubstackIcon className="h-5 w-5 shrink-0" aria-label="Substack" />
               </div>
               <h3 className="font-display text-sm sm:text-base font-bold text-foreground">
-                {t('Wall of Fame & Sorotan Audiens')}
+                {t('Sorotan Audiens')}
               </h3>
               <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 {t(
-                  'Pencantuman permanen logo brand & backlink dofollow di Wall of Fame cuan.work, serta sorotan berkala ke 63.000+ audiens untuk sponsor Titan.',
+                  'Sorotan berkala ke 63.000+ audiens untuk sponsor Titan di Facebook Buchin & Buletin Dojo.',
                 )}
               </p>
             </div>
@@ -195,7 +132,7 @@ export function SponsorHero({
                 <StripeIcon className="h-4 w-auto fill-current" />
               </div>
               <h3 className="font-display text-sm sm:text-base font-bold text-foreground">
-                {t('Bayar Suka-Suka (Min. Rp 100rb)')}
+                {t('Bayar Suka-Suka (Min. Rp 300rb)')}
               </h3>
               <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 {t(

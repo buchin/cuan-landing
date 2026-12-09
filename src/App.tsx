@@ -7,6 +7,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary'
 
 const LandingPage = lazy(() => import('./features/landing/LandingPage'))
 const SponsorPage = lazy(() => import('./features/sponsorship/SponsorPage'))
+const SponsorProfilePage = lazy(() => import('./features/sponsorship/SponsorProfilePage'))
 const DocsPage = lazy(() => import('./features/docs/DocsPage'))
 
 function PageFallback() {
@@ -28,12 +29,14 @@ export function App() {
               {/* ID Routes (Default) */}
               <Route path="/" element={<LandingPage />} />
               <Route path="/sponsor" element={<SponsorPage />} />
+              <Route path="/sponsor/profile" element={<SponsorProfilePage />} />
               <Route path="/docs" element={<DocsPage />} />
               <Route path="/docs/:slug" element={<DocsPage />} />
 
               {/* EN Routes */}
               <Route path="/en" element={<LandingPage />} />
               <Route path="/en/sponsor" element={<SponsorPage />} />
+              <Route path="/en/sponsor/profile" element={<SponsorProfilePage />} />
               <Route path="/en/docs" element={<DocsPage />} />
               <Route path="/en/docs/:slug" element={<DocsPage />} />
 

@@ -27,12 +27,16 @@ export function SponsorCheckoutForm({
   const handleProceedToDojo = (e: React.FormEvent) => {
     e.preventDefault()
 
-    const finalAmount = Math.max(100_000, selectedAmount)
+    const finalAmount = Math.max(300_000, selectedAmount)
     const checkoutUrl = new URL('https://dojo.cc/checkout/cuan-founding-backer')
     checkoutUrl.searchParams.set('amount', finalAmount.toString())
+    const profilePath =
+      window.location.pathname === '/en' || window.location.pathname.startsWith('/en/')
+        ? '/en/sponsor/profile'
+        : '/sponsor/profile'
     checkoutUrl.searchParams.set(
       'return_url',
-      `${window.location.origin}/sponsor?status=pending`
+      `${window.location.origin}${profilePath}?status=pending`
     )
     window.location.href = checkoutUrl.toString()
   }
@@ -42,7 +46,6 @@ export function SponsorCheckoutForm({
       ? {
           name: 'Platinum Titan',
           perks: [
-            t('Hak Kolaborator Private Repo & Patch Release Lebih Awal'),
             t('Posisi Logo Teratas di Wall of Fame cuan.work & README GitHub'),
             t('Sorotan berkala ke 63.000+ audiens di Facebook Buchin & Buletin Dojo'),
           ],
@@ -51,7 +54,6 @@ export function SponsorCheckoutForm({
       ? {
           name: 'Titan Backer',
           perks: [
-            t('Hak Kolaborator Private Repo & Patch Release Lebih Awal'),
             t('Posisi Logo Utama di Wall of Fame cuan.work & README GitHub'),
             t('Sorotan berkala ke 63.000+ audiens di Facebook Buchin & Buletin Dojo'),
           ],
@@ -60,16 +62,15 @@ export function SponsorCheckoutForm({
       ? {
           name: 'Logo & Backlink',
           perks: [
-            t('Hak Kolaborator Private Repo & Patch Release Lebih Awal'),
             t('Penempatan Logo Brand Anda di Wall of Fame cuan.work'),
             t('Tautan Backlink Dofollow resmi & permanen ke website Anda'),
           ],
         }
       : {
-          name: 'Supporter',
+          name: 'Logo & Backlink',
           perks: [
-            t('Hak Kolaborator Private Repo & Patch Release Lebih Awal'),
-            t('Penempatan Permanen di Wall of Fame cuan.work & README GitHub'),
+            t('Penempatan Logo Brand Anda di Wall of Fame cuan.work'),
+            t('Tautan Backlink Dofollow resmi & permanen ke website Anda'),
           ],
         }
 
@@ -87,7 +88,7 @@ export function SponsorCheckoutForm({
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             {t(
-              'Repositori publik sudah dibuka di GitHub (Public Alpha). Sponsor tetap mendapatkan hak kolaborator private repo, patch release lebih awal, dan penempatan permanen di Wall of Fame.',
+              'Repositori publik sudah dibuka di GitHub (Public Alpha). Sponsor mendapatkan penempatan permanen di Wall of Fame cuan.work & README GitHub.',
             )}
           </p>
         </div>
@@ -100,11 +101,11 @@ export function SponsorCheckoutForm({
                 {t('Pilih Nominal (Bayar Suka-Suka):')}
               </span>
               <span className="text-muted-foreground tabular-nums">
-                {t('Min. Rp 100.000')}
+                {t('Min. Rp 300.000')}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {PRESET_AMOUNTS.map((p) => {
                 const isSelected = selectedAmount === p.value && !isCustomAmount
                 return (
@@ -145,7 +146,7 @@ export function SponsorCheckoutForm({
                   className="text-xs font-medium text-primary hover:underline cursor-pointer inline-flex items-center gap-1"
                 >
                   <span>
-                    {t('+ Masukkan Nominal Kustom Lainnya (Min. Rp 100.000)')}
+                    {t('+ Masukkan Nominal Kustom Lainnya (Min. Rp 300.000)')}
                   </span>
                 </button>
               ) : (
@@ -156,7 +157,7 @@ export function SponsorCheckoutForm({
                     </span>
                     <input
                       type="number"
-                      min="100000"
+                      min="300000"
                       step="50000"
                       value={customInput}
                       onChange={(e) => {
@@ -166,7 +167,7 @@ export function SponsorCheckoutForm({
                           setSelectedAmount(num)
                         }
                       }}
-                      placeholder="100000"
+                      placeholder="300000"
                       className="w-full rounded-xl border border-border/70 bg-background pl-11 pr-4 py-2.5 text-sm font-medium text-foreground shadow-2xs focus:border-primary focus:outline-hidden transition-colors"
                     />
                   </div>
@@ -211,7 +212,7 @@ export function SponsorCheckoutForm({
               <CheckCircle2 className="h-3.5 w-3.5 text-muted-foreground/80 shrink-0 mt-0.5" />
               <p>
                 {t(
-                  'Undangan akses kolaborator private repo GitHub serta tautan formulir logo & backlink akan dikirimkan otomatis ke email Anda setelah pembayaran terkonfirmasi di Dojo.'
+                  'Tautan ke halaman profil sponsor (cuan.work/sponsor/profile) untuk melengkapi logo & backlink akan dikirimkan ke email Anda setelah pembayaran terkonfirmasi di Dojo. Halaman profil itulah satu-satunya tempat edit profil sponsor.'
                 )}
               </p>
             </div>

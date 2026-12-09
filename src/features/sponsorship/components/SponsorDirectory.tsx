@@ -1,4 +1,5 @@
-import { Globe, ArrowUpRight, ShieldCheck, Heart, Crown, Medal, ExternalLink } from 'lucide-react'
+import { Globe, ArrowUpRight, ShieldCheck, Heart, Crown, Medal } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { SponsorItem, getRankBadge } from '../types'
 import { useLanguage } from '../../../context/LanguageContext'
 import { SponsorAvatar } from './SponsorAvatar'
@@ -20,8 +21,9 @@ function cleanDomain(url?: string): string {
   return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 }
 
-export function SponsorDirectory({ sponsors, totalCount = 85 }: SponsorDirectoryProps) {
-  const { t } = useLanguage()
+export function SponsorDirectory({ sponsors }: SponsorDirectoryProps) {
+  const { t, language } = useLanguage()
+  const profilePath = language === 'en' ? '/en/sponsor/profile' : '/sponsor/profile'
 
   if (!sponsors || sponsors.length === 0) {
     return null
@@ -48,12 +50,6 @@ export function SponsorDirectory({ sponsors, totalCount = 85 }: SponsorDirectory
     <section id="directory" className="mx-auto max-w-5xl px-4 sm:px-8 mb-24 scroll-mt-20">
       {/* Section Header */}
       <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground mb-1">
-          <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
-          <span>
-            {totalCount} {t('Sponsor Terverifikasi')}
-          </span>
-        </div>
         <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
           {t('Wall of Fame & Direktori Sponsor')}
         </h2>
@@ -322,21 +318,18 @@ export function SponsorDirectory({ sponsors, totalCount = 85 }: SponsorDirectory
             </h4>
             <p className="text-xs text-muted-foreground leading-relaxed max-w-xl">
               {t(
-                'Jika profil atau logo brand Anda belum tampil, ingin diperbarui, atau ingin disembunyikan demi privasi (mode anonim), Anda dapat mengelolanya kapan saja melalui tautan profil sponsor di email invoice atau dashboard Dojo Anda.'
+                'Jika profil atau logo brand Anda belum tampil atau ingin diperbarui, Anda dapat mengelolanya kapan saja di halaman profil sponsor cuan.work/sponsor/profile — satu-satunya tempat edit profil sponsor. Tautan dari email invoice Anda membawa token akses profil Anda.'
               )}
             </p>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <a
-              href="https://dojo.cc/support"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to={profilePath}
               className="action-secondary min-h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5"
             >
-              <span>{t('Kelola Profil di Dojo')}</span>
-              <ExternalLink className="h-3 w-3 opacity-70" />
-            </a>
+              <span>{t('Kelola Profil Sponsor')}</span>
+            </Link>
             <a
               href="#checkout"
               className="action-primary min-h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5"
