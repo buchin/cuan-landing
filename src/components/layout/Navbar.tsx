@@ -44,14 +44,14 @@ export function Navbar({
       >
         {isHome ? (
           <a
-            href="#ecosystem-strip"
+            href="#ecosystem"
             className="hidden min-h-11 items-center px-1.5 lg:px-2 text-sm text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap md:inline-flex"
           >
             {t('Ekosistem')}
           </a>
         ) : (
           <Link
-            to={`${homePath}#ecosystem-strip`}
+            to={`${homePath}#ecosystem`}
             className="hidden min-h-11 items-center px-1.5 lg:px-2 text-sm text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap md:inline-flex"
           >
             {t('Ekosistem')}

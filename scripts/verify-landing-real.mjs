@@ -139,29 +139,44 @@ async function run() {
     }
     console.log('Verified: Problem section is placed directly after Hero!')
 
-    // 1.3 Ecosystem Strip
-    console.log('\n--- Checking Ecosystem Strip ---')
-    const ecoSection = desktopPage.locator('#ecosystem-strip')
+    // 1.3 Ecosystem Strip Removed -> Navbar/Footer anchors target MCP ecosystem section
+    console.log('\n--- Checking Ecosystem Strip Removal & Ecosystem Anchor ---')
+    const legacyEcoStripCount = await desktopPage.locator('#ecosystem-strip').count()
+    if (legacyEcoStripCount !== 0) {
+      throw new Error(`Legacy Ecosystem Strip is still rendered (#ecosystem-strip x${legacyEcoStripCount})`)
+    }
+    const legacyEcoHeadingCount = await desktopPage.getByText('Bantu jalankan berbagai jenis proyek digital Anda', { exact: false }).count()
+    if (legacyEcoHeadingCount !== 0) {
+      throw new Error('Legacy Ecosystem Strip heading is still rendered')
+    }
+    const ecoSection = desktopPage.locator('#ecosystem')
     await ecoSection.scrollIntoViewIfNeeded()
+    if (!(await ecoSection.isVisible())) {
+      throw new Error('MCP ecosystem section (#ecosystem) is not visible')
+    }
     const ecoText = await ecoSection.innerText()
-    console.log('Observed Ecosystem text snippet:', ecoText.slice(0, 150))
-    if (!ecoText.includes('Bantu jalankan berbagai jenis proyek digital Anda')) {
-      throw new Error('Ecosystem strip heading missing')
+    if (!ecoText.includes('Bebas Hubungkan Tools Bisnis & Model AI Pilihan Anda')) {
+      throw new Error('MCP ecosystem section heading missing at #ecosystem')
     }
-    const requiredPlatforms = ['Web & Publishing', 'Konten & Sosmed', 'Script & Toko Digital', 'Otomasi & Bot', 'WordPress', 'Ghost', 'Reels', 'CodeCanyon', 'Telegram', 'Discord', 'Cloudflare']
-    for (const p of requiredPlatforms) {
-      if (!ecoText.includes(p)) {
-        throw new Error(`Missing required ecosystem platform: ${p}`)
-      }
-      console.log(`Verified ecosystem platform present: ${p}`)
+    const ecoAnchorCount = await desktopPage.locator('a[href="#ecosystem"]').count()
+    if (ecoAnchorCount < 2) {
+      throw new Error(`Expected Navbar and Footer to link to #ecosystem, found ${ecoAnchorCount} anchor(s)`)
     }
-    if (ecoText.includes('WhatsApp')) {
-      throw new Error('WhatsApp should not be in the ecosystem strip')
+    if ((await desktopPage.locator('a[href="#ecosystem-strip"]').count()) !== 0) {
+      throw new Error('Dead #ecosystem-strip anchor still present in Navbar/Footer')
     }
-    if (ecoText.includes('Substack')) {
-      throw new Error('Substack should not be in the ecosystem strip')
+    await desktopPage.evaluate(() => window.scrollTo(0, 0))
+    await desktopPage.locator('header a[href="#ecosystem"]').first().click()
+    await desktopPage.waitForTimeout(600)
+    const hashAfterEcoClick = await desktopPage.evaluate(() => window.location.hash)
+    if (hashAfterEcoClick !== '#ecosystem') {
+      throw new Error(`Navbar Ekosistem link did not target #ecosystem (hash=${hashAfterEcoClick})`)
     }
-    console.log('Verified: WhatsApp and Substack removed cleanly.')
+    const ecoTopAfterClick = await ecoSection.evaluate((el) => el.getBoundingClientRect().top)
+    if (Math.abs(ecoTopAfterClick) > 120) {
+      throw new Error(`Navbar Ekosistem link did not scroll to #ecosystem (top=${ecoTopAfterClick}px)`)
+    }
+    console.log(`Verified: legacy strip removed, ${ecoAnchorCount} anchors point to a live #ecosystem section.`)
 
     const ecoScreenshot = path.join(artifactsDir, 'desktop-02-ecosystem.png')
     await ecoSection.screenshot({ path: ecoScreenshot })
@@ -248,6 +263,21 @@ async function run() {
     const fullDesktopScreenshot = path.join(artifactsDir, 'desktop-fullpage.png')
     await desktopPage.screenshot({ path: fullDesktopScreenshot, fullPage: true })
     console.log('Saved:', fullDesktopScreenshot)
+
+    // 1.6 English Home: same anchors, no legacy strip
+    console.log('\n--- Checking English Home Ecosystem Anchor ---')
+    await desktopPage.goto('http://127.0.0.1:4173/en', { waitUntil: 'networkidle' })
+    if ((await desktopPage.locator('#ecosystem-strip').count()) !== 0) {
+      throw new Error('Legacy Ecosystem Strip is still rendered on the English home page')
+    }
+    if ((await desktopPage.locator('#ecosystem').count()) !== 1) {
+      throw new Error('MCP ecosystem section (#ecosystem) missing on the English home page')
+    }
+    const enEcoAnchorCount = await desktopPage.locator('a[href="#ecosystem"]').count()
+    if (enEcoAnchorCount < 2) {
+      throw new Error(`Expected Navbar and Footer to link to #ecosystem on /en, found ${enEcoAnchorCount} anchor(s)`)
+    }
+    console.log(`Verified: English home uses ${enEcoAnchorCount} live #ecosystem anchors and no legacy strip.`)
     await desktopContext.close()
 
     // ==========================================
@@ -309,9 +339,15 @@ async function run() {
     }
     console.log('Verified: hero logo row is visible, wraps cleanly and sits above Quick Install at 390px.')
 
-    // Mobile Ecosystem
-    const mobileEcoSection = mobilePage.locator('#ecosystem-strip')
+    // Mobile Ecosystem (MCP section; legacy strip removed)
+    if ((await mobilePage.locator('#ecosystem-strip').count()) !== 0) {
+      throw new Error('Legacy Ecosystem Strip is still rendered at 390px')
+    }
+    const mobileEcoSection = mobilePage.locator('#ecosystem')
     await mobileEcoSection.scrollIntoViewIfNeeded()
+    if (!(await mobileEcoSection.isVisible())) {
+      throw new Error('MCP ecosystem section (#ecosystem) is not visible at 390px')
+    }
     const mobileEcoScreenshot = path.join(artifactsDir, 'mobile-390px-02-ecosystem.png')
     await mobileEcoSection.screenshot({ path: mobileEcoScreenshot })
     console.log('Saved:', mobileEcoScreenshot)

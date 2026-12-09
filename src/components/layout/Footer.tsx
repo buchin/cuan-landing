@@ -27,7 +27,7 @@ export function Footer({ onOpenGithubModal }: FooterProps) {
         {isHome ? (
           <>
             <a
-              href="#ecosystem-strip"
+              href="#ecosystem"
               className="inline-flex min-h-11 items-center hover:text-foreground transition-colors"
             >
               {t('Ekosistem')}
@@ -48,7 +48,7 @@ export function Footer({ onOpenGithubModal }: FooterProps) {
         ) : (
           <>
             <Link
-              to={`${homePath}#ecosystem-strip`}
+              to={`${homePath}#ecosystem`}
               className="inline-flex min-h-11 items-center hover:text-foreground transition-colors"
             >
               {t('Ekosistem')}
