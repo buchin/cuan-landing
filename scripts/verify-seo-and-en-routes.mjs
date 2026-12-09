@@ -97,6 +97,31 @@ try {
   })
   console.log('Captured seo-04-landing-en-desktop.png')
 
+  // 5b. Verify hero platform logo row on /en sits between subheadline and Quick Install box
+  const enHeroLogos = page.locator('#hero-platform-logos')
+  if (!(await enHeroLogos.isVisible())) {
+    throw new Error('Hero platform logo row is not visible on /en')
+  }
+  const enLogoCount = await enHeroLogos.locator('[role="listitem"]').count()
+  if (enLogoCount !== 13) {
+    throw new Error(`Expected 13 hero logos on /en, got ${enLogoCount}`)
+  }
+  for (const name of ['WordPress', 'WooCommerce', 'CodeCanyon', 'GitHub', 'Ghost', 'Laravel', 'Cloudflare', 'YouTube', 'TikTok', 'Reels', 'Pinterest', 'Telegram', 'Discord']) {
+    if ((await enHeroLogos.locator(`[aria-label="${name}"]`).count()) !== 1) {
+      throw new Error(`Missing hero platform logo on /en: ${name}`)
+    }
+  }
+  const enSubheadlineBox = await page.locator('#landing-title + p').boundingBox()
+  const enLogoBox = await enHeroLogos.boundingBox()
+  const enInstallBox = await page.locator('#quick-install').boundingBox()
+  if (!enSubheadlineBox || !enLogoBox || !enInstallBox) {
+    throw new Error('Unable to measure hero layout boxes on /en')
+  }
+  if (!(enSubheadlineBox.y + enSubheadlineBox.height <= enLogoBox.y && enLogoBox.y + enLogoBox.height <= enInstallBox.y)) {
+    throw new Error('Hero logo row on /en is not between subheadline and Quick Install box')
+  }
+  console.log('Verified: /en hero platform logo row sits above the Quick Install box.')
+
   // 6. Test English Sponsor Page /en/sponsor
   await page.goto(`${baseUrl}/en/sponsor`, { waitUntil: 'networkidle' })
   await page.waitForTimeout(400)
