@@ -176,7 +176,18 @@ async function run() {
     if (Math.abs(ecoTopAfterClick) > 120) {
       throw new Error(`Navbar Ekosistem link did not scroll to #ecosystem (top=${ecoTopAfterClick}px)`)
     }
-    console.log(`Verified: legacy strip removed, ${ecoAnchorCount} anchors point to a live #ecosystem section.`)
+    await desktopPage.evaluate(() => window.scrollTo(0, 0))
+    await desktopPage.locator('footer a[href="#ecosystem"]').first().click()
+    await desktopPage.waitForTimeout(600)
+    const hashAfterFooterClick = await desktopPage.evaluate(() => window.location.hash)
+    if (hashAfterFooterClick !== '#ecosystem') {
+      throw new Error(`Footer Ekosistem link did not target #ecosystem (hash=${hashAfterFooterClick})`)
+    }
+    const ecoTopAfterFooterClick = await ecoSection.evaluate((el) => el.getBoundingClientRect().top)
+    if (Math.abs(ecoTopAfterFooterClick) > 120) {
+      throw new Error(`Footer Ekosistem link did not scroll to #ecosystem (top=${ecoTopAfterFooterClick}px)`)
+    }
+    console.log(`Verified: legacy strip removed, ${ecoAnchorCount} anchors point to a live #ecosystem section (Navbar & Footer clicks both scroll there).`)
 
     const ecoScreenshot = path.join(artifactsDir, 'desktop-02-ecosystem.png')
     await ecoSection.screenshot({ path: ecoScreenshot })
@@ -344,6 +355,12 @@ async function run() {
       throw new Error('Legacy Ecosystem Strip is still rendered at 390px')
     }
     const mobileEcoSection = mobilePage.locator('#ecosystem')
+    await mobilePage.locator('footer a[href="#ecosystem"]').first().click()
+    await mobilePage.waitForTimeout(600)
+    const mobileEcoHash = await mobilePage.evaluate(() => window.location.hash)
+    if (mobileEcoHash !== '#ecosystem') {
+      throw new Error(`Footer Ekosistem link did not target #ecosystem at 390px (hash=${mobileEcoHash})`)
+    }
     await mobileEcoSection.scrollIntoViewIfNeeded()
     if (!(await mobileEcoSection.isVisible())) {
       throw new Error('MCP ecosystem section (#ecosystem) is not visible at 390px')
