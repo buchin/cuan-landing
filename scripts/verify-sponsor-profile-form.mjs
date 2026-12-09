@@ -266,6 +266,8 @@ async function run() {
     assert(legacyPostRes.status === 201, `Legacy POST expected 201, got ${legacyPostRes.status}`)
     const sponsorB = await legacyPostRes.json()
     assert(Boolean(sponsorB.edit_token), 'Sponsor B received edit_token')
+    assert(String(sponsorB.edit_url || '').includes('/sponsor/profile?token='), 'Edit URL points to canonical sponsor profile page')
+    console.log('✓ Edit URL uses canonical /sponsor/profile route')
     console.log('✓ Legacy JSON POST submission works & persists Sponsor B')
 
     // 3.4 Launch Playwright Browser for real UI E2E flow
@@ -281,7 +283,7 @@ async function run() {
     const page = await context.newPage()
 
     console.log('\n--- 4. E2E UI Flow: Create + Logo Upload + Reload + Edit + Directory Sync ---')
-    await page.goto(`${baseUrl}/sponsor?status=pending&order_id=dojo_sp_e2e_1`, {
+    await page.goto(`${baseUrl}/sponsor/profile?status=pending&order_id=dojo_sp_e2e_1`, {
       waitUntil: 'networkidle',
     })
 
@@ -312,7 +314,7 @@ async function run() {
 
     // Reload page and confirm saved data loads back into editable form
     await page.reload({ waitUntil: 'networkidle' })
-    await page.waitForSelector('text=Mode Edit Profil Teridentifikasi', { timeout: 10000 })
+    await page.waitForSelector('text=Perbarui Profil Brand & Akses Sponsor', { timeout: 10000 })
     assert((await page.locator('#sponsor-email').inputValue()) === 'sponsor.a@example.com', 'Email persisted after reload')
     assert((await page.locator('#sponsor-brand').inputValue()) === 'Alpha Cuan Studio', 'Brand persisted after reload')
     assert((await page.locator('#sponsor-url').inputValue()) === 'https://alphacuan.id/', 'Website persisted after reload')
@@ -330,11 +332,16 @@ async function run() {
 
     // Reload again to verify edit persistence
     await page.reload({ waitUntil: 'networkidle' })
-    await page.waitForSelector('text=Mode Edit Profil Teridentifikasi', { timeout: 10000 })
+    await page.waitForSelector('text=Perbarui Profil Brand & Akses Sponsor', { timeout: 10000 })
     assert((await page.locator('#sponsor-brand').inputValue()) === 'Alpha Cuan Pro', 'Updated brand persisted after reload')
     assert((await page.locator('#sponsor-github').inputValue()) === 'alphacuanpro', 'Updated GitHub persisted after reload')
 
     // Verify public directory renders updated Sponsor A profile & /api/sponsors/current returns github_username
+    // (directory lives on /sponsor; the profile form itself now lives only on /sponsor/profile)
+    await page.goto(`${baseUrl}/sponsor`, { waitUntil: 'networkidle' })
+    assert((await page.locator('#sponsor-email').count()) === 0, 'Sponsor page must not embed the profile form')
+    console.log('✓ Sponsor page no longer embeds the profile form (form lives only on /sponsor/profile)')
+    await page.waitForSelector('#directory', { timeout: 10000 })
     const directoryText = await page.locator('#directory').innerText()
     assert(directoryText.includes('Alpha Cuan Pro'), 'Updated sponsor visible in public directory')
     assert(directoryText.includes('Beta Nusantara'), 'Legacy submitted sponsor visible in public directory')
@@ -411,6 +418,10 @@ async function run() {
     // NO SILENT-SUCCESS CHECK ON SERVER ERROR
     // ==========================================
     console.log('\n--- 6. Verifying Zero Silent-Success on Server Failure ---')
+    await page.goto(`${baseUrl}/sponsor/profile?token=${encodeURIComponent(tokenA)}`, {
+      waitUntil: 'networkidle',
+    })
+    await page.waitForSelector('text=Perbarui Profil Brand & Akses Sponsor', { timeout: 10000 })
     await page.route('**/api/sponsors/profile', async (route) => {
       if (route.request().method() === 'PUT') {
         await route.fulfill({
@@ -443,10 +454,10 @@ async function run() {
         isMobile: true,
       })
       const mobilePage = await mobileContext.newPage()
-      await mobilePage.goto(`${baseUrl}/sponsor?token=${encodeURIComponent(tokenA)}`, {
+      await mobilePage.goto(`${baseUrl}/sponsor/profile?token=${encodeURIComponent(tokenA)}`, {
         waitUntil: 'networkidle',
       })
-      await mobilePage.waitForSelector('text=Mode Edit Profil Teridentifikasi', { timeout: 10000 })
+      await mobilePage.waitForSelector('text=Perbarui Profil Brand & Akses Sponsor', { timeout: 10000 })
 
       const overflow = await mobilePage.evaluate(() => {
         const docEl = document.documentElement

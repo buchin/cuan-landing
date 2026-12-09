@@ -11,15 +11,15 @@ export function SponsorFaq() {
     },
     {
       q: 'Jika repositori publik sudah dibuka, apa keuntungan tetap menjadi sponsor Cuan?',
-      a: 'Sponsor tetap mendapatkan benefit eksklusif yang sangat berharga: (1) Hak kolaborator private repository di GitHub untuk mengikuti roadmap & branch pengembangan internal, (2) Patch release lebih awal untuk perbaikan bug dan rilis fitur baru sebelum disinkronkan ke repo publik, serta (3) Penempatan permanen nama/logo brand dan tautan dofollow di Wall of Fame situs cuan.work serta README GitHub.',
+      a: 'Sponsor mendapatkan penempatan permanen nama/logo brand dan tautan dofollow di Wall of Fame situs cuan.work serta README GitHub resmi Cuan, dan dukungan langsung untuk pengembangan aktif Cuan.',
     },
     {
-      q: 'Kapan dan bagaimana saya mendapatkan hak kolaborator private repo?',
-      a: 'Setelah kontribusi sponsor terverifikasi via Dojo Checkout, tautan undangan kolaborator private repository GitHub akan dikirimkan langsung ke alamat email Anda (maksimal 1x24 jam). Anda langsung dapat mengakses branch aktif dan update patch release lebih awal.',
+      q: 'Bagaimana cara melengkapi atau memperbarui profil sponsor setelah pembayaran?',
+      a: 'Setelah pembayaran terverifikasi via Dojo Checkout, buka halaman profil sponsor cuan.work/sponsor/profile dari tautan di email invoice Anda (tautan tersebut membawa token akses profil Anda) untuk melengkapi logo, tautan website, dan tagline brand. Halaman profil sponsor itulah satu-satunya tempat edit profil — tidak ada formulir profil lain.',
     },
     {
-      q: 'Berapa lama hak kolaborator private repo dan penempatan di Wall of Fame akan aktif?',
-      a: 'Permanen. Hak akses sebagai kolaborator private repository GitHub Cuan dan penempatan logo serta backlink dofollow Anda di Wall of Fame bersifat seumur hidup (lifetime) tanpa biaya langganan bulanan.',
+      q: 'Berapa lama penempatan di Wall of Fame akan aktif?',
+      a: 'Permanen. Penempatan logo serta backlink dofollow Anda di Wall of Fame bersifat seumur hidup (lifetime) tanpa biaya langganan bulanan.',
     },
     {
       q: 'Ke mana saja brand sponsor akan disorot?',
@@ -42,7 +42,7 @@ export function SponsorFaq() {
           {t('Pertanyaan yang Sering Diajukan')}
         </h2>
         <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-          {t('Semua hal yang perlu Anda ketahui tentang status Public Alpha, hak kolaborator private repo, dan penempatan permanen di Wall of Fame.')}
+          {t('Semua hal yang perlu Anda ketahui tentang status Public Alpha, profil sponsor, dan penempatan permanen di Wall of Fame.')}
         </p>
       </div>
 
