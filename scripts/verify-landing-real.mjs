@@ -288,7 +288,18 @@ async function run() {
     if (enEcoAnchorCount < 2) {
       throw new Error(`Expected Navbar and Footer to link to #ecosystem on /en, found ${enEcoAnchorCount} anchor(s)`)
     }
-    console.log(`Verified: English home uses ${enEcoAnchorCount} live #ecosystem anchors and no legacy strip.`)
+    await desktopPage.evaluate(() => window.scrollTo(0, 0))
+    await desktopPage.locator('header a[href="#ecosystem"]').first().click()
+    await desktopPage.waitForTimeout(600)
+    const enEcoHash = await desktopPage.evaluate(() => window.location.hash)
+    if (enEcoHash !== '#ecosystem') {
+      throw new Error(`English Navbar Ekosistem link did not target #ecosystem (hash=${enEcoHash})`)
+    }
+    const enEcoTop = await desktopPage.locator('#ecosystem').evaluate((el) => el.getBoundingClientRect().top)
+    if (Math.abs(enEcoTop) > 120) {
+      throw new Error(`English Navbar Ekosistem link did not scroll to #ecosystem (top=${enEcoTop}px)`)
+    }
+    console.log(`Verified: English home uses ${enEcoAnchorCount} live #ecosystem anchors that scroll to the section.`)
     await desktopContext.close()
 
     // ==========================================
