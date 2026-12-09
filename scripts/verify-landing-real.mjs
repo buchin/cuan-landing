@@ -59,6 +59,13 @@ async function run() {
     const desktopPage = await desktopContext.newPage()
     await desktopPage.goto('http://127.0.0.1:4173', { waitUntil: 'networkidle' })
 
+    const desktopScrollWidth = await desktopPage.evaluate(() => document.documentElement.scrollWidth)
+    const desktopClientWidth = await desktopPage.evaluate(() => document.documentElement.clientWidth)
+    console.log(`Desktop width check: clientWidth=${desktopClientWidth}, scrollWidth=${desktopScrollWidth}`)
+    if (desktopScrollWidth > desktopClientWidth) {
+      throw new Error(`Horizontal overflow detected on desktop (${desktopScrollWidth} > ${desktopClientWidth})`)
+    }
+
     // 1.1 Hero Section
     console.log('--- Checking Hero Section ---')
     const heroTitle = await desktopPage.locator('#landing-title').innerText()
