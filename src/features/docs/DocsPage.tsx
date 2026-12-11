@@ -34,6 +34,7 @@ import { CuanMark } from '../../components/brand/CuanMark'
 import { useLanguage } from '../../context/LanguageContext'
 import { DOC_SECTIONS, DOC_GROUPS } from './docsData'
 import { CodeBlock } from './CodeBlock'
+import { OsInstallTabs } from '../../components/common/OsInstallTabs'
 import { TableOfContents, MobileTableOfContents } from './TableOfContents'
 import { InboxStatusBadgesPreview } from './InboxStatusBadgesPreview'
 import { SocialMediaExampleProof } from './SocialMediaExampleProof'
@@ -474,6 +475,17 @@ export function DocsPage() {
 
                     {sub.id === 'social-approval' && (
                       <SocialMediaExampleProof language={language} />
+                    )}
+
+                    {sub.osVariants && (
+                      <OsInstallTabs
+                        variants={sub.osVariants}
+                        defaultOs="linux"
+                        layout="docs"
+                        language={language}
+                        ariaLabel={`${language === 'en' ? 'Install for operating system' : 'Instalasi untuk sistem operasi'} ${sub.id}`}
+                        renderMarkdown={renderFormattedMarkdown}
+                      />
                     )}
 
                     {sub.code && (

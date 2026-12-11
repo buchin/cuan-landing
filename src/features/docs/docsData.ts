@@ -1,3 +1,5 @@
+import type { OsVariant } from '../../components/common/OsInstallTabs'
+
 export interface DocSubSection {
   id: string
   heading: string
@@ -6,6 +8,8 @@ export interface DocSubSection {
   textEn?: string
   code?: string
   codeLang?: string
+  /** Per-OS install commands (Windows / macOS / Linux tabs). */
+  osVariants?: OsVariant[]
   note?: string
   noteEn?: string
 }
@@ -63,30 +67,110 @@ export const DOC_SECTIONS: DocSection[] = [
           id: 'option-fast',
           heading: '2. Opsi A: Jalur Cepat (VPS Biasa $4–$6/bln)',
           headingEn: '2. Option A: Fast Track (Standard VPS $4–$6/mo)',
-          text: 'Pilihan paling praktis untuk VPS cloud biasa dengan IP publik (DigitalOcean, Hetzner, Vultr, IDCloudHost, dll). Skrip ini otomatis memasang aplikasi, database, dan sertifikat gembok hijau HTTPS:',
-          textEn: 'The easiest path for standard cloud VPS with dedicated IPv4 (DigitalOcean, Hetzner, Vultr, etc.). Automatically sets up the app, database, and green-padlock HTTPS:',
-          code: 'curl -fsSL https://cuan.work/install.sh | bash -s -- --domain cuan.bisnisanda.com --email anda@bisnisanda.com',
-          codeLang: 'bash',
-          note: '💡 Ingin mencoba di laptop dulu tanpa domain? Cukup jalankan perintah di atas tanpa flag domain, lalu buka `http://localhost:8080`.',
-          noteEn: '💡 Testing locally without a domain? Run the command above without domain flags, then open `http://localhost:8080`.',
+          text: 'Pilihan paling praktis untuk VPS cloud biasa dengan IP publik (DigitalOcean, Hetzner, Vultr, IDCloudHost, dll). Skrip ini otomatis memasang aplikasi, database, dan sertifikat gembok hijau HTTPS. Pilih tab sistem operasi Anda:',
+          textEn: 'The easiest path for standard cloud VPS with dedicated IPv4 (DigitalOcean, Hetzner, Vultr, etc.). Automatically sets up the app, database, and green-padlock HTTPS. Pick your operating system tab:',
+          osVariants: [
+            {
+              os: 'windows',
+              label: 'Windows',
+              step: 'Langkah 1: Buka PowerShell. Untuk VPS berdomain, SSH ke server Anda lalu jalankan perintah pada tab Linux/macOS di dalam sesi SSH tersebut. Untuk mencoba di laptop lokal tanpa domain, tekan tab Windows di halaman utama atau jalankan perintah PowerShell berikut:',
+              stepEn: 'Step 1: Open PowerShell. For a VPS with a domain, SSH into your server and run the command from the Linux/macOS tab inside that SSH session. To try it locally without a domain, use the PowerShell command below:',
+              text: 'Di laptop Windows (tanpa domain), installer PowerShell akan memeriksa Docker Desktop/PATH, menjalankan compose, lalu membuka `http://localhost:8080`:',
+              textEn: 'On a Windows laptop (no domain), the PowerShell installer checks Docker Desktop/PATH, runs compose, then opens `http://localhost:8080`:',
+              code: '# Langkah 1: Install Docker Desktop & tunggu Running\nirm https://cuan.work/install.ps1 | iex',
+              codeLang: 'powershell',
+              prompt: '>',
+            },
+            {
+              os: 'macos',
+              label: 'macOS',
+              step: 'Langkah 1: Install Docker Desktop (atau OrbStack) & tunggu Running, lalu jalankan perintah ini di Terminal:',
+              stepEn: 'Step 1: Install Docker Desktop (or OrbStack) and wait until it is Running, then run this in Terminal:',
+              code: 'curl -fsSL https://cuan.work/install.sh | bash -s -- --domain cuan.bisnisanda.com --email anda@bisnisanda.com',
+              codeLang: 'bash',
+            },
+            {
+              os: 'linux',
+              label: 'Linux',
+              step: 'Langkah 1: Pastikan Docker Engine & Docker Compose sudah terpasang, lalu jalankan perintah ini di Terminal:',
+              stepEn: 'Step 1: Make sure Docker Engine & Docker Compose are installed, then run this in Terminal:',
+              code: 'curl -fsSL https://cuan.work/install.sh | bash -s -- --domain cuan.bisnisanda.com --email anda@bisnisanda.com',
+              codeLang: 'bash',
+            },
+          ],
+          note: '💡 Ingin mencoba di laptop dulu tanpa domain? Cukup jalankan perintah installer tanpa flag domain, lalu buka `http://localhost:8080`.',
+          noteEn: '💡 Testing locally without a domain? Run the installer command without domain flags, then open `http://localhost:8080`.',
         },
         {
           id: 'option-budget',
           heading: '3. Opsi B: Jalur Hemat (VPS NAT Rp 10.000-an/bln)',
           headingEn: '3. Option B: Ultra-Budget (NAT VPS ~$1/mo)',
-          text: 'Pilihan paling hemat menggunakan VPS NAT lokal (Helipod, SumoPod, Dahono, Cloudra, dll). Menghemat biaya server hingga 80% karena menggunakan IP publik bersama, dan sangat stabil di RAM 1GB (idle RAM Cuan hanya ~30–50MB):\n\n1. **Login SSH**: Masuk ke server dengan port khusus dari penyedia Anda:\n```bash\nssh -p <PORT> root@<IP>\n```\n\n2. **Aktifkan Swap 1GB**: Mencegah memori penuh agar proses instalasi berjalan mulus:\n```bash\nfallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile\n```\n\n3. **Instal Cuan Mode Ringan**: Memasang Cuan tanpa mengikat port 80/443 publik:\n```bash\ncurl -fsSL https://cuan.work/install.sh | bash -s -- --existing-proxy\n```\n\n4. **Hubungkan Domain via Cloudflare Tunnel Gratis**:\nDi dashboard Cloudflare Zero Trust (Tunnels), buat tunnel baru dan arahkan Public Hostname ke `http://localhost:8080`.\nLalu jalankan perintah konektor tunnel resmi dari Cloudflare (atau via container di bawah):\n```bash\ndocker run -d --name cloudflared --restart unless-stopped --network host \\\n  cloudflare/cloudflared:latest tunnel --no-autoupdate run --token TOKEN_DARI_CLOUDFLARE\n```\nWebsite Anda langsung aktif di domain sendiri dengan gembok hijau HTTPS resmi tanpa perlu beli IP publik dedicated!',
-          textEn: 'The most affordable path using local NAT VPS (Helipod, SumoPod, Dahono, Cloudra, etc.). Cuts server costs by 80% using shared public IPv4, running stably on 1GB RAM (Cuan idle RAM is only ~30–50MB):\n\n1. **SSH Login**: Connect using the custom port assigned by your host:\n```bash\nssh -p <PORT> root@<IP>\n```\n\n2. **Enable 1GB Swap**: Ensures smooth installation without running out of memory:\n```bash\nfallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile\n```\n\n3. **Install Cuan Lightweight Mode**: Installs Cuan without binding public ports 80/443:\n```bash\ncurl -fsSL https://cuan.work/install.sh | bash -s -- --existing-proxy\n```\n\n4. **Connect Domain via Free Cloudflare Tunnel**:\nIn Cloudflare Zero Trust (Tunnels), create a new tunnel and route Public Hostname to `http://localhost:8080`.\nThen run the tunnel connector command provided by Cloudflare (or via container below):\n```bash\ndocker run -d --name cloudflared --restart unless-stopped --network host \\\n  cloudflare/cloudflared:latest tunnel --no-autoupdate run --token TOKEN_FROM_CLOUDFLARE\n```\nYour workspace is immediately live on your domain with genuine green-padlock HTTPS without purchasing a dedicated public IP!',
-          note: '💡 Cloudflare Tunnel 100% gratis, aman tanpa buka port masuk publik, dan kebal dari pembatasan firewall provider internet rumahan.',
-          noteEn: '💡 Cloudflare Tunnel is 100% free, requires zero open inbound ports, and works behind home internet (CGNAT/firewalls).',
+          text: 'Pilihan paling hemat menggunakan VPS NAT lokal (Helipod, SumoPod, Dahono, Cloudra, dll). Menghemat biaya server hingga 80% karena menggunakan IP publik bersama, dan sangat stabil di RAM 1GB (idle RAM Cuan hanya ~30–50MB):\n\n1. **Login SSH**: Masuk ke server dengan port khusus dari penyedia Anda:\n```bash\nssh -p <PORT> root@<IP>\n```\n\n2. **Aktifkan Swap 1GB**: Mencegah memori penuh agar proses instalasi berjalan mulus. Langkah `fallocate`/swap ini hanya berlaku di server Linux (VPS) — bukan perintah untuk laptop Windows/macOS; dari laptop Anda cukup masuk lewat SSH:\n```bash\nfallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile\n```\n\n3. **Instal Cuan Mode Ringan**: Memasang Cuan tanpa mengikat port 80/443 publik. Jalankan perintah instalasi ini di dalam sesi SSH pada VPS — pilih tab sistem operasi laptop Anda di bawah:\n\nCatatan: langkah SSH, swap, dan cloudflared pada jalur ini berjalan di VPS (server Linux), tidak bergantung pada sistem operasi laptop Anda.',
+          textEn: 'The most affordable path using local NAT VPS (Helipod, SumoPod, Dahono, Cloudra, etc.). Cuts server costs by 80% using shared public IPv4, running stably on 1GB RAM (Cuan idle RAM is only ~30–50MB):\n\n1. **SSH Login**: Connect using the custom port assigned by your host:\n```bash\nssh -p <PORT> root@<IP>\n```\n\n2. **Enable 1GB Swap**: Ensures smooth installation without running out of memory. The `fallocate`/swap step applies only on the Linux server (VPS) — it is not a command for a Windows/macOS laptop; from your laptop, simply connect over SSH:\n```bash\nfallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile\n```\n\n3. **Install Cuan Lightweight Mode**: Installs Cuan without binding public ports 80/443. Run this install command inside the SSH session on the VPS — pick your laptop operating system tab below:\n\nNote: the SSH, swap, and cloudflared steps on this path run on the VPS (Linux server) and do not depend on your laptop operating system.',
+          osVariants: [
+            {
+              os: 'windows',
+              label: 'Windows',
+              step: 'Dari PowerShell, Anda cukup SSH ke VPS (langkah 1), lalu jalankan perintah instalasi berikut di dalam sesi SSH pada server:',
+              stepEn: 'From PowerShell, simply SSH into the VPS (step 1), then run the install command below inside that SSH session on the server:',
+              code: 'curl -fsSL https://cuan.work/install.sh | bash -s -- --existing-proxy',
+              codeLang: 'bash',
+            },
+            {
+              os: 'macos',
+              label: 'macOS',
+              step: 'Dari Terminal, SSH ke VPS (langkah 1), lalu jalankan perintah instalasi berikut di dalam sesi SSH pada server:',
+              stepEn: 'From Terminal, SSH into the VPS (step 1), then run the install command below inside that SSH session on the server:',
+              code: 'curl -fsSL https://cuan.work/install.sh | bash -s -- --existing-proxy',
+              codeLang: 'bash',
+            },
+            {
+              os: 'linux',
+              label: 'Linux',
+              step: 'Setelah SSH ke VPS (langkah 1) dan swap aktif (langkah 2), jalankan perintah instalasi berikut di server:',
+              stepEn: 'After SSH-ing into the VPS (step 1) with swap enabled (step 2), run the install command below on the server:',
+              code: 'curl -fsSL https://cuan.work/install.sh | bash -s -- --existing-proxy',
+              codeLang: 'bash',
+            },
+          ],
+          note: '**4. Hubungkan Domain via Cloudflare Tunnel Gratis**: Di dashboard Cloudflare Zero Trust (Tunnels), buat tunnel baru dan arahkan Public Hostname ke `http://localhost:8080`. Lalu jalankan perintah konektor tunnel resmi dari Cloudflare (atau via container di bawah, di VPS):\n```bash\ndocker run -d --name cloudflared --restart unless-stopped --network host \\\n  cloudflare/cloudflared:latest tunnel --no-autoupdate run --token TOKEN_DARI_CLOUDFLARE\n```\nWebsite Anda langsung aktif di domain sendiri dengan gembok hijau HTTPS resmi tanpa perlu beli IP publik dedicated! 💡 Cloudflare Tunnel 100% gratis, aman tanpa buka port masuk publik, dan kebal dari pembatasan firewall provider internet rumahan.',
+          noteEn: '**4. Connect Domain via Free Cloudflare Tunnel**: In Cloudflare Zero Trust (Tunnels), create a new tunnel and route Public Hostname to `http://localhost:8080`. Then run the tunnel connector command provided by Cloudflare (or via the container below, on the VPS):\n```bash\ndocker run -d --name cloudflared --restart unless-stopped --network host \\\n  cloudflare/cloudflared:latest tunnel --no-autoupdate run --token TOKEN_FROM_CLOUDFLARE\n```\nYour workspace is immediately live on your domain with genuine green-padlock HTTPS without purchasing a dedicated public IP! 💡 Cloudflare Tunnel is 100% free, requires zero open inbound ports, and works behind home internet (CGNAT/firewalls).',
         },
         {
           id: 'option-local',
           heading: '4. Opsi C: Jalur Mandiri (Komputer Lokal / Docker)',
           headingEn: '4. Option C: Self-Managed (Local / Docker)',
-          text: 'Bagi Anda yang ingin menguji Cuan di laptop atau server pribadi tanpa domain:',
-          textEn: 'For developers evaluating Cuan locally or on self-managed Docker stacks:',
-          code: 'curl -fsSL https://cuan.work/docker-compose.yml -o docker-compose.yml\ndocker compose up -d',
-          codeLang: 'bash',
+          text: 'Bagi Anda yang ingin menguji Cuan di laptop atau server pribadi tanpa domain. Pilih tab sistem operasi Anda:',
+          textEn: 'For developers evaluating Cuan locally or on self-managed Docker stacks. Pick your operating system tab:',
+          osVariants: [
+            {
+              os: 'windows',
+              label: 'Windows',
+              step: 'Langkah 1: Install Docker Desktop & tunggu Running, lalu buka PowerShell baru dan periksa `docker.exe` sudah ada di PATH:',
+              stepEn: 'Step 1: Install Docker Desktop and wait until it is Running, then open a fresh PowerShell and check that `docker.exe` is on PATH:',
+              text: 'Jangan pakai `curl -fsSL` di PowerShell — alias tersebut adalah `Invoke-WebRequest` dan akan menolak flag `-fsSL`. Pakai perintah PowerShell di bawah, atau installer lengkap `irm https://cuan.work/install.ps1 | iex`:',
+              textEn: 'Do not use `curl -fsSL` in PowerShell — that alias resolves to `Invoke-WebRequest` and rejects the `-fsSL` flags. Use the PowerShell commands below, or the full installer `irm https://cuan.work/install.ps1 | iex`:',
+              code: 'docker --version\nInvoke-WebRequest -UseBasicParsing https://cuan.work/docker-compose.yml -OutFile docker-compose.yml\ndocker compose up -d',
+              codeLang: 'powershell',
+              prompt: '>',
+            },
+            {
+              os: 'macos',
+              label: 'macOS',
+              step: 'Langkah 1: Install Docker Desktop (atau OrbStack) & tunggu Running, lalu jalankan perintah ini di Terminal:',
+              stepEn: 'Step 1: Install Docker Desktop (or OrbStack) and wait until it is Running, then run this in Terminal:',
+              code: 'curl -fsSL https://cuan.work/docker-compose.yml -o docker-compose.yml\ndocker compose up -d',
+              codeLang: 'bash',
+            },
+            {
+              os: 'linux',
+              label: 'Linux',
+              step: 'Langkah 1: Pastikan Docker Engine & Docker Compose sudah terpasang, lalu jalankan perintah ini di Terminal:',
+              stepEn: 'Step 1: Make sure Docker Engine & Docker Compose are installed, then run this in Terminal:',
+              code: 'curl -fsSL https://cuan.work/docker-compose.yml -o docker-compose.yml\ndocker compose up -d',
+              codeLang: 'bash',
+            },
+          ],
           note: 'Setelah container aktif, buka `http://localhost:8080` di browser Anda.',
           noteEn: 'Once containers are running, navigate to `http://localhost:8080` in your browser.',
         },
@@ -101,8 +185,8 @@ export const DOC_SECTIONS: DocSection[] = [
           id: 'troubleshooting',
           heading: '6. Kendala Umum & Solusi Cepat',
           headingEn: '6. Common Troubleshooting',
-          text: '• **Domain belum bisa dibuka atau belum HTTPS?** Tunggu 1–5 menit untuk propagasi DNS. Pastikan alamat IP server sudah sesuai dan port internet standar terbuka.\n• **Cek apakah Cuan berjalan normal?** Buka menu **Settings > General** di browser untuk memantau status sistem secara visual tanpa perlu terminal.\n• **Pindah ke server baru?** Cadangkan data dengan `./scripts/backup.sh` dan pulihkan di server baru dengan `./scripts/restore.sh --latest --force`. Seluruh data pulih 100%.',
-          textEn: '• **Domain unreachable or SSL pending?** Allow 1–5 minutes for DNS propagation. Verify DNS points to your server and standard web ports are accessible.\n• **Check runtime health?** Open **Settings > General** in your browser to monitor server health visually without terminal commands.\n• **Migrating servers?** Run `./scripts/backup.sh` and restore on your new server via `./scripts/restore.sh --latest --force`. Instant 100% data recovery.',
+          text: '• **Domain belum bisa dibuka atau belum HTTPS?** Tunggu 1–5 menit untuk propagasi DNS. Pastikan alamat IP server sudah sesuai dan port internet standar terbuka.\n• **Cek apakah Cuan berjalan normal?** Buka menu **Settings > General** di browser untuk memantau status sistem secara visual tanpa perlu terminal.\n• **Pindah ke server baru?** Cadangkan data dengan `./scripts/backup.sh` dan pulihkan di server baru dengan `./scripts/restore.sh --latest --force`. Seluruh data pulih 100%.\n• **Di Windows: `curl -fsSL` ditolak atau `docker` tidak dikenal?** Itu tanda perintah bash dijalankan di PowerShell dan Docker Desktop belum Running. Pakai tab **Windows** (`irm https://cuan.work/install.ps1 | iex`), install Docker Desktop, tunggu Running, lalu buka PowerShell baru.',
+          textEn: '• **Domain unreachable or SSL pending?** Allow 1–5 minutes for DNS propagation. Verify DNS points to your server and standard web ports are accessible.\n• **Check runtime health?** Open **Settings > General** in your browser to monitor server health visually without terminal commands.\n• **Migrating servers?** Run `./scripts/backup.sh` and restore on your new server via `./scripts/restore.sh --latest --force`. Instant 100% data recovery.\n• **On Windows: `curl -fsSL` rejected or `docker` not recognized?** That means bash commands were run in PowerShell and Docker Desktop is not Running yet. Use the **Windows** tab (`irm https://cuan.work/install.ps1 | iex`), install Docker Desktop, wait until it is Running, then open a fresh PowerShell.',
         },
       ],
     },
@@ -497,8 +581,8 @@ export const DOC_SECTIONS: DocSection[] = [
           id: 'worker-health',
           heading: '2. Memantau Kesehatan Sistem di Dashboard',
           headingEn: '2. System Health Monitoring in Dashboard',
-          text: 'Pantau kondisi server langsung dari aplikasi tanpa perlu login terminal:\n\n• **Status Live di Dashboard**: Buka menu **Settings > General**, kartu **Worker Health** menampilkan status kesiapan runner, antrean tugas, dan denyut nadi server secara *real-time*.\n• *(Opsional bagi Sysadmin)*: Status container juga bisa dipantau via terminal: `docker compose ps` atau `curl http://localhost:8080/healthz`.',
-          textEn: 'Monitor server vitals directly from the app without opening a terminal:\n\n• **Live Dashboard Status**: Open **Settings > General**, where the **Worker Health** card displays runner readiness, queue depth, and heartbeats in real time.\n• *(Optional for Sysadmins)*: Container status can also be queried via terminal: `docker compose ps` or `curl http://localhost:8080/healthz`.',
+          text: 'Pantau kondisi server langsung dari aplikasi tanpa perlu login terminal:\n\n• **Status Live di Dashboard**: Buka menu **Settings > General**, kartu **Worker Health** menampilkan status kesiapan runner, antrean tugas, dan denyut nadi server secara *real-time*.\n• *(Opsional bagi Sysadmin)*: Status container juga bisa dipantau via terminal: `docker compose ps` atau `curl http://localhost:8080/healthz`. Di PowerShell, gunakan `Invoke-WebRequest -UseBasicParsing http://localhost:8080/healthz` sebagai pengganti `curl`.',
+          textEn: 'Monitor server vitals directly from the app without opening a terminal:\n\n• **Live Dashboard Status**: Open **Settings > General**, where the **Worker Health** card displays runner readiness, queue depth, and heartbeats in real time.\n• *(Optional for Sysadmins)*: Container status can also be queried via terminal: `docker compose ps` or `curl http://localhost:8080/healthz`. In PowerShell, use `Invoke-WebRequest -UseBasicParsing http://localhost:8080/healthz` instead of `curl`.',
         },
         {
           id: 'backup-restore',
@@ -508,8 +592,8 @@ export const DOC_SECTIONS: DocSection[] = [
           textEn: 'Cuan database (SQLite) and business assets are stored privately on your local server. To create a backup snapshot before migration or for periodic archives, run:',
           code: '# Buat file cadangan ke folder backups/:\n./scripts/backup.sh\n\n# Pulihkan seluruh data dari cadangan terbaru:\n./scripts/restore.sh --latest --force',
           codeLang: 'bash',
-          note: '💡 File cadangan otomatis diberi stempel tanggal rapi untuk memudahkan penyimpanan atau pemindahan ke Google Drive.',
-          noteEn: '💡 Backup archives are timestamped and integrity-verified for seamless offsite backup.',
+          note: '💡 File cadangan otomatis diberi stempel tanggal rapi untuk memudahkan penyimpanan atau pemindahan ke Google Drive. Skrip `.sh` di atas dijalankan di server Linux/macOS — dari Windows, jalankan lewat WSL atau SSH ke server Anda.',
+          noteEn: '💡 Backup archives are timestamped and integrity-verified for seamless offsite backup. The `.sh` scripts above run on a Linux/macOS server — from Windows, run them via WSL or SSH into your server.',
         },
         {
           id: 'vps-specs',
