@@ -1,9 +1,7 @@
-import { useState } from 'react'
 import {
   ShieldCheck,
   Zap,
   Check,
-  Copy,
 } from 'lucide-react'
 import {
   WordPressIcon,
@@ -21,6 +19,7 @@ import {
   DiscordIcon,
 } from '../../../components/brand/BrandIcons'
 import { useLanguage } from '../../../context/LanguageContext'
+import { OsInstallTabs, type OsVariant } from '../../../components/common/OsInstallTabs'
 
 const platformLogos = [
   { name: 'WordPress', color: 'hover:text-[#21759B]', Icon: WordPressIcon },
@@ -40,30 +39,30 @@ const platformLogos = [
 
 export function HeroSection() {
   const { t } = useLanguage()
-  const [copied, setCopied] = useState(false)
 
-  const handleCopyInstall = async () => {
-    const cmd = 'curl -fsSL https://cuan.work/install.sh | bash'
-    try {
-      if (navigator?.clipboard?.writeText) {
-        await navigator.clipboard.writeText(cmd)
-      } else {
-        const textArea = document.createElement('textarea')
-        textArea.value = cmd
-        textArea.style.position = 'fixed'
-        textArea.style.opacity = '0'
-        document.body.appendChild(textArea)
-        textArea.focus()
-        textArea.select()
-        document.execCommand('copy')
-        document.body.removeChild(textArea)
-      }
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // Fallback
-    }
-  }
+  const installVariants: OsVariant[] = [
+    {
+      os: 'windows',
+      label: 'Windows',
+      prompt: '>',
+      step: t('Langkah 1: Install Docker Desktop & tunggu Running, lalu jalankan perintah ini di PowerShell.'),
+      code: 'irm https://cuan.work/install.ps1 | iex',
+    },
+    {
+      os: 'macos',
+      label: 'macOS',
+      prompt: '$',
+      step: t('Langkah 1: Install Docker Desktop (atau OrbStack) & tunggu Running, lalu jalankan perintah ini di Terminal.'),
+      code: 'curl -fsSL https://cuan.work/install.sh | bash',
+    },
+    {
+      os: 'linux',
+      label: 'Linux',
+      prompt: '$',
+      step: t('Langkah 1: Pastikan Docker Engine & Docker Compose sudah terpasang, lalu jalankan perintah ini di Terminal.'),
+      code: 'curl -fsSL https://cuan.work/install.sh | bash',
+    },
+  ]
 
   return (
     <section
@@ -105,38 +104,14 @@ export function HeroSection() {
 
         {/* Quick Install Box (Single Primary CTA) & Supporting Links */}
         <div id="quick-install" className="mt-8 max-w-xl mx-auto w-full">
-          <div className="group relative flex items-center justify-between rounded-xl border border-border/80 bg-card p-1.5 sm:p-2 shadow-xs transition-all hover:border-border">
-            <div className="flex items-center gap-2 min-w-0 flex-1 px-2.5 py-1 text-left overflow-x-auto scrollbar-none">
-              <span className="font-mono text-xs sm:text-sm font-semibold text-muted-foreground/60 select-none">
-                $
-              </span>
-              <code className="font-mono text-xs sm:text-sm font-medium text-foreground whitespace-nowrap select-all">
-                curl -fsSL https://cuan.work/install.sh | bash
-              </code>
-            </div>
-            <button
-              type="button"
-              onClick={handleCopyInstall}
-              aria-label={copied ? t('Perintah instalasi tersalin') : t('Salin perintah instalasi')}
-              className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
-                copied
-                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                  : 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-2xs'
-              }`}
-            >
-              {copied ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 stroke-[2.5]" />
-                  <span>{t('Tersalin!')}</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5 stroke-[2]" />
-                  <span>{t('Salin')}</span>
-                </>
-              )}
-            </button>
-          </div>
+          <OsInstallTabs
+            variants={installVariants}
+            defaultOs="linux"
+            ariaLabel={t('Sistem operasi untuk instalasi')}
+            layout="hero"
+            copyLabel={t('Salin')}
+            copiedLabel={t('Tersalin!')}
+          />
 
           {/* Calm Alpha Stability Note */}
           <p className="mt-4 text-xs text-muted-foreground/85 leading-relaxed">

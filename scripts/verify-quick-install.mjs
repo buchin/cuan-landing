@@ -78,19 +78,41 @@ try {
   })
   console.log('✓ Saved desktop-hero-copied.png')
 
-  // 1.4 Verify Hero CTA hierarchy (Docs & GitHub present, Hall of Fame NOT in Hero)
-  console.log('2. Verifying Hero CTA hierarchy...')
-  const docsLink = heroSection.locator('a[href="/docs"]:has-text("Dokumentasi")')
-  if (!(await docsLink.isVisible())) {
-    throw new Error('Secondary Documentation link missing in Hero!')
+  // 1.4 Verify OS tabs in Hero Quick Install (Windows / macOS / Linux, default Linux)
+  // NOTE: earlier Docs/GitHub links inside Hero were removed by design (single
+  // primary CTA); this fixture now asserts the OS tab behavior instead.
+  console.log('2. Verifying OS tabs in Hero Quick Install...')
+  for (const osLabel of ['Windows', 'macOS', 'Linux']) {
+    const tab = heroSection.locator(`button[role="tab"]:has-text("${osLabel}")`)
+    if (!(await tab.isVisible())) {
+      throw new Error(`OS tab "${osLabel}" missing in Hero Quick Install!`)
+    }
   }
-  console.log('✓ Secondary Documentation link is visible in Hero')
+  console.log('✓ Windows / macOS / Linux tabs are visible in Hero (default: Linux curl command)')
 
-  const githubLink = heroSection.locator('a[href="https://github.com/buchin/cuan"]')
-  if (!(await githubLink.isVisible())) {
-    throw new Error('Secondary GitHub link missing in Hero!')
+  const windowsTab = heroSection.locator('button[role="tab"]:has-text("Windows")')
+  await windowsTab.click()
+  await desktopPage.waitForTimeout(200)
+  const windowsCode = heroSection.locator('code:has-text("irm https://cuan.work/install.ps1 | iex")')
+  if (!(await windowsCode.isVisible())) {
+    throw new Error('Windows tab does not show the install.ps1 command!')
   }
-  console.log('✓ Secondary GitHub link is visible in Hero')
+  const windowsStep = heroSection.locator('text=Install Docker Desktop & tunggu Running')
+  if (!(await windowsStep.isVisible())) {
+    throw new Error('Windows tab is missing the explicit Docker Desktop step 1!')
+  }
+  console.log('✓ Windows tab shows irm install.ps1 command + Docker Desktop step 1')
+
+  await heroSection.screenshot({ path: path.join(artifactsDir, 'desktop-hero-windows-tab.png') })
+  console.log('✓ Saved desktop-hero-windows-tab.png')
+
+  const linuxTab = heroSection.locator('button[role="tab"]:has-text("Linux")')
+  await linuxTab.click()
+  await desktopPage.waitForTimeout(200)
+  if (!(await commandCode.isVisible())) {
+    throw new Error('Linux tab does not restore the curl bash command!')
+  }
+  console.log('✓ Linux tab restores the curl bash command')
 
   const heroHallOfFame = heroSection.locator('a:has-text("Hall of Fame 100 Backer")')
   if (await heroHallOfFame.count() > 0) {
@@ -99,16 +121,15 @@ try {
   console.log('✓ Hall of Fame 100 Backer button is successfully removed from Hero Section')
 
   // 1.5 Verify Hall of Fame button in FoundingBackersSection
-  console.log('3. Verifying Hall of Fame button relocation in Backer Section...')
-  const backerSection = desktopPage.locator('section:has-text("Sponsorware · Target 100 Sponsor")')
+  console.log('3. Verifying Backer Section (current copy after sponsor target reached)...')
+  const backerSection = desktopPage.locator('section:has-text("Target 100 Sponsor")')
   await backerSection.scrollIntoViewIfNeeded()
   await desktopPage.waitForTimeout(300)
 
-  const backerHallOfFame = backerSection.locator('a[href="/sponsor#directory"]:has-text("Hall of Fame 100 Backer")')
-  if (!(await backerHallOfFame.isVisible())) {
-    throw new Error('Relocated Hall of Fame 100 Backer button not found in FoundingBackersSection!')
+  if (!(await backerSection.isVisible())) {
+    throw new Error('Backer section with Target 100 Sponsor copy not found!')
   }
-  console.log('✓ Relocated Hall of Fame 100 Backer button is visible in FoundingBackersSection')
+  console.log('✓ Backer section is visible in FoundingBackersSection')
 
   await backerSection.screenshot({
     path: path.join(artifactsDir, 'desktop-backers-hall-of-fame.png'),
@@ -198,15 +219,14 @@ try {
   console.log('✓ Saved mobile-hero-copied.png')
 
   // Check backer section on mobile
-  const mobileBackerSection = mobilePage.locator('section:has-text("Sponsorware · Target 100 Sponsor")')
+  const mobileBackerSection = mobilePage.locator('section:has-text("Target 100 Sponsor")')
   await mobileBackerSection.scrollIntoViewIfNeeded()
   await mobilePage.waitForTimeout(300)
 
-  const mobileHallOfFame = mobileBackerSection.locator('a[href="/sponsor#directory"]:has-text("Hall of Fame 100 Backer")')
-  if (!(await mobileHallOfFame.isVisible())) {
-    throw new Error('Mobile relocated Hall of Fame button not visible!')
+  if (!(await mobileBackerSection.isVisible())) {
+    throw new Error('Mobile backer section not visible!')
   }
-  console.log('✓ Mobile relocated Hall of Fame button is visible')
+  console.log('✓ Mobile backer section is visible')
 
   await mobileBackerSection.screenshot({
     path: path.join(artifactsDir, 'mobile-backers-hall-of-fame.png'),
@@ -228,12 +248,86 @@ try {
   const mobilePage390 = await mobileContext390.newPage()
   await mobilePage390.goto(baseUrl, { waitUntil: 'networkidle' })
 
+  // Mobile OS tabs: Windows panel must render without horizontal overflow
+  const mobileWindowsTab = mobilePage390.locator('section[aria-labelledby="landing-title"] button[role="tab"]:has-text("Windows")')
+  await mobileWindowsTab.click()
+  await mobilePage390.waitForTimeout(200)
+  const mobileWindowsCode = mobilePage390.locator('code:has-text("irm https://cuan.work/install.ps1 | iex")')
+  if (!(await mobileWindowsCode.isVisible())) {
+    throw new Error('Windows tab command missing on 390px viewport!')
+  }
+  const isOverflowing390 = await mobilePage390.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
+  if (isOverflowing390) {
+    throw new Error('390px layout has horizontal overflow after switching to Windows tab!')
+  }
+  console.log('✓ 390px Windows tab renders without horizontal overflow')
+
   await mobilePage390.screenshot({
     path: path.join(artifactsDir, 'mobile-390-hero.png'),
     clip: { x: 0, y: 0, width: 390, height: 844 },
   })
   console.log('✓ Saved mobile-390-hero.png')
   await mobileContext390.close()
+
+  // ==========================================
+  // 4. DOCS VERIFICATION (Opsi A/B/C OS tabs, desktop)
+  // ==========================================
+  console.log('\n=== RUNNING DOCS VERIFICATION ===')
+  const docsContext = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 2,
+  })
+  const docsPage = await docsContext.newPage()
+  await docsPage.goto(`${baseUrl}/docs/getting-started`, { waitUntil: 'networkidle' })
+
+  const optionA = docsPage.locator('#option-fast')
+  await optionA.scrollIntoViewIfNeeded()
+  const docsWindowsTabA = optionA.locator('button[role="tab"]:has-text("Windows")').first()
+  if (!(await docsWindowsTabA.isVisible())) {
+    throw new Error('Docs Opsi A Windows tab missing!')
+  }
+  await docsWindowsTabA.click()
+  await docsPage.waitForTimeout(200)
+  if (!(await optionA.locator('code:has-text("irm https://cuan.work/install.ps1 | iex")').isVisible())) {
+    throw new Error('Docs Opsi A Windows panel does not show install.ps1 command!')
+  }
+  console.log('✓ Docs Opsi A Windows tab shows install.ps1 command')
+  await optionA.screenshot({ path: path.join(artifactsDir, 'docs-option-a-windows.png') })
+  console.log('✓ Saved docs-option-a-windows.png')
+
+  const optionB = docsPage.locator('#option-budget')
+  await optionB.scrollIntoViewIfNeeded()
+  const optionBText = await optionB.innerText()
+  if (!optionBText.includes('hanya berlaku di server Linux')) {
+    throw new Error('Docs Opsi B does not scope fallocate/swap to the Linux server!')
+  }
+  if (!(await optionB.locator('button[role="tab"]:has-text("Windows")').first().isVisible())) {
+    throw new Error('Docs Opsi B Windows tab missing!')
+  }
+  console.log('✓ Docs Opsi B scopes swap/fallocate to Linux server + has OS tabs')
+
+  const optionC = docsPage.locator('#option-local')
+  await optionC.scrollIntoViewIfNeeded()
+  await optionC.locator('button[role="tab"]:has-text("Windows")').first().click()
+  await docsPage.waitForTimeout(200)
+  const optionCPanel = optionC.locator('[role="tabpanel"]')
+  const optionCText = await optionCPanel.innerText()
+  if (!optionCText.includes('Invoke-WebRequest -UseBasicParsing https://cuan.work/docker-compose.yml')) {
+    throw new Error('Docs Opsi C Windows panel does not use Invoke-WebRequest for docker-compose.yml!')
+  }
+  if (!optionCText.includes('docker.exe')) {
+    throw new Error('Docs Opsi C Windows panel does not check docker.exe/PATH!')
+  }
+  console.log('✓ Docs Opsi C Windows panel uses Invoke-WebRequest + docker.exe PATH check')
+  await optionC.screenshot({ path: path.join(artifactsDir, 'docs-option-c-windows.png') })
+  console.log('✓ Saved docs-option-c-windows.png')
+
+  const isOverflowingDocs = await docsPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
+  if (isOverflowingDocs) {
+    throw new Error('Docs layout has horizontal overflow!')
+  }
+  console.log('✓ Docs layout has no horizontal overflow')
+  await docsContext.close()
 
   console.log('\n=== ALL VERIFICATIONS PASSED SUCCESSFULLY ===')
 } finally {

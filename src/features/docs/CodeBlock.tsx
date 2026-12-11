@@ -8,6 +8,8 @@ interface CodeBlockProps {
 
 const LANGUAGE_LABELS: Record<string, string> = {
   bash: 'Terminal',
+  powershell: 'PowerShell',
+  ps1: 'PowerShell',
   chat: 'Instruksi Tugas',
   prompt: 'Instruksi Tugas',
   html: 'HTML',
