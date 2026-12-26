@@ -4,6 +4,9 @@ set -euo pipefail
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$repo_root"
 
+echo "==> Installing dependencies..."
+npm ci --no-audit --no-fund --prefer-offline
+
 echo "==> Building Cuan Landing Page..."
 npm run build
 
