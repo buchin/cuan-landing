@@ -1,5 +1,11 @@
 /*
   Cache-Control: public, max-age=0, no-cache, must-revalidate
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+
+/install.sh
+  Content-Type: text/plain; charset=utf-8
 
 /install.ps1
   Content-Type: text/plain; charset=utf-8
