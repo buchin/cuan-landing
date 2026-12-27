@@ -437,14 +437,12 @@ export function DocsPage() {
                   </button>
                 )}
               </div>
-              {normalizedQuery && (
-                <p
-                  aria-live="polite"
-                  className="px-1 text-[11px] text-muted-foreground"
-                >
-                  {resultCountText}
-                </p>
-              )}
+              <p
+                aria-live="polite"
+                className="h-[14px] px-1 text-[11px] leading-[14px] text-muted-foreground"
+              >
+                {resultCountText}
+              </p>
             </div>
 
             <nav className="space-y-4" aria-label="Documentation Sidebar">
@@ -703,14 +701,12 @@ export function DocsPage() {
                   </button>
                 )}
               </div>
-              {normalizedQuery && (
-                <p
-                  aria-live="polite"
-                  className="px-1 text-[11px] text-muted-foreground"
-                >
-                  {resultCountText}
-                </p>
-              )}
+              <p
+                aria-live="polite"
+                className="h-[14px] px-1 text-[11px] leading-[14px] text-muted-foreground"
+              >
+                {resultCountText}
+              </p>
             </div>
 
             {/* Drawer Navigation Body */}
