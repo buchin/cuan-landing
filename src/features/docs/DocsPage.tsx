@@ -586,18 +586,24 @@ export function DocsPage() {
             </div>
 
             {/* Pagination Navigation Footer */}
-            <div className="pt-8 mt-8 border-t border-border/40 flex items-center justify-between gap-4">
+            <nav
+              aria-label={language === 'en' ? 'Article navigation' : 'Navigasi artikel'}
+              className="pt-8 mt-8 border-t border-border/40 flex items-start justify-between gap-4"
+            >
               {prevSection ? (
                 <Link
                   to={`${docsBasePath}/${prevSection.slug}`}
-                  className="inline-flex items-center gap-2 text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors p-2.5 rounded-lg hover:bg-muted/50 min-h-[44px]"
+                  aria-label={`${language === 'en' ? 'Previous' : 'Sebelumnya'}: ${language === 'en' ? prevSection.titleEn : prevSection.title}`}
+                  className="inline-flex w-[48%] min-w-0 flex-col items-start gap-1.5 rounded-lg p-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground sm:w-auto sm:text-sm"
                 >
-                  <ArrowLeft className="h-4 w-4 shrink-0" />
-                  <span className="hidden sm:inline text-xs text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {language === 'en' ? 'Previous:' : 'Sebelumnya:'}
                   </span>
-                  <span className="font-medium text-foreground truncate max-w-[140px] sm:max-w-none">
-                    {language === 'en' ? prevSection.titleEn : prevSection.title}
+                  <span className="flex min-w-0 items-start gap-2 font-medium text-foreground">
+                    <ArrowLeft className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span className="max-w-[155px] break-words sm:max-w-[260px]">
+                      {language === 'en' ? prevSection.titleEn : prevSection.title}
+                    </span>
                   </span>
                 </Link>
               ) : (
@@ -607,20 +613,23 @@ export function DocsPage() {
               {nextSection ? (
                 <Link
                   to={`${docsBasePath}/${nextSection.slug}`}
-                  className="inline-flex items-center gap-2 text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors p-2.5 rounded-lg hover:bg-muted/50 ml-auto text-right min-h-[44px]"
+                  aria-label={`${language === 'en' ? 'Next' : 'Selanjutnya'}: ${language === 'en' ? nextSection.titleEn : nextSection.title}`}
+                  className="ml-auto inline-flex w-[48%] min-w-0 flex-col items-end gap-1.5 rounded-lg p-2.5 text-right text-xs text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground sm:w-auto sm:text-sm"
                 >
-                  <span className="hidden sm:inline text-xs text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {language === 'en' ? 'Next:' : 'Selanjutnya:'}
                   </span>
-                  <span className="font-medium text-foreground truncate max-w-[140px] sm:max-w-none">
-                    {language === 'en' ? nextSection.titleEn : nextSection.title}
+                  <span className="flex min-w-0 items-start gap-2 font-medium text-foreground">
+                    <span className="max-w-[155px] break-words sm:max-w-[260px]">
+                      {language === 'en' ? nextSection.titleEn : nextSection.title}
+                    </span>
+                    <ArrowRight className="mt-0.5 h-4 w-4 shrink-0" />
                   </span>
-                  <ArrowRight className="h-4 w-4 shrink-0" />
                 </Link>
               ) : (
                 <div />
               )}
-            </div>
+            </nav>
           </article>
 
           {/* Desktop Right Rail TOC */}
