@@ -153,7 +153,7 @@ export function FinalCtaSection({ emailInputRef }: FinalCtaSectionProps) {
                 <div className="flex items-center justify-between text-xs font-medium text-foreground">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
-                    <span>{t('Milestone Rilis Repositori Publik:')}</span>
+                    <span>{t('Progress menuju rilis open-source v1.0:')}</span>
                   </span>
                   <span className="font-mono text-xs font-semibold text-primary">
                     {totalCount} / {targetCount} {t('Sponsor')}

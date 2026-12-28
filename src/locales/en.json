@@ -43,9 +43,9 @@
   "Tautan Backlink Dofollow resmi & permanen ke website Anda": "Official & Permanent Dofollow Backlink to Your Website",
   "Pencantuman nama Anda secara permanen di README resmi GitHub": "Permanent Name Attribution in Official GitHub README",
   "Jadi Sponsor Sekarang (Mulai Rp 300.000)": "Become a Sponsor Now (From IDR 300,000)",
-  "telah terdaftar. Script Cuan saat ini dalam tahap pengembangan aktif dan akan dirilis gratis di GitHub setelah target 100 sponsor komunitas tercapai. Notifikasi rilis akan dikirimkan langsung ke inbox Anda.": "has been registered. Cuan script is currently in active development and will be released free on GitHub once 100 community sponsors are reached. Release notifications will be sent directly to your inbox.",
-  "sponsor lagi menuju rilis gratis": "more sponsors to free release",
-  "Target tercapai! Mempersiapkan rilis gratis v1.0": "Target reached! Preparing free v1.0 release",
+  "telah terdaftar. Script Cuan saat ini dalam tahap pengembangan aktif dan akan dirilis gratis di GitHub setelah target 100 sponsor komunitas tercapai. Notifikasi rilis akan dikirimkan langsung ke inbox Anda.": "has been registered. Cuan is in active v0.9/dev development and is not available for public download. After the 100 Founding Backer target is reached, an open-source v1.0 release is planned and a notification will be sent to your inbox.",
+  "sponsor lagi menuju rilis gratis": "more sponsors toward the open-source v1.0 release",
+  "Target tercapai! Mempersiapkan rilis gratis v1.0": "Target reached! The open-source v1.0 release is next",
   "Script Cuan saat ini dalam tahap pengembangan aktif dan akan dirilis gratis di GitHub saat 100 sponsor terpenuhi. Dukung mulai Rp 300.000 untuk mencoba private repo v0.9 hari ini dan tercatat abadi sebagai founding backer.": "Cuan script is currently in active development and will be released free on GitHub once 100 community sponsors are reached. Support starting from IDR 300,000 to try the private v0.9 repo today and be permanently recorded as a founding backer.",
   "Satu kali kontribusi untuk mencoba private repo Cuan (tahap v0.9) & mendukung rilis gratis v1.0. Tanda terima dan akses dikirimkan ke email Anda.": "One-time contribution to try Cuan private repo (v0.9 stage) & support the free v1.0 release. Receipt and access sent to your email.",
   "telah terdaftar. Script Cuan v1.0 akan dirilis 100% open source & gratis di GitHub segera setelah target 100 sponsor komunitas tercapai. Notifikasi rilis publik akan dikirimkan langsung ke inbox Anda.": "has been registered. Cuan v1.0 script will be released 100% free & open-source on GitHub once 100 community sponsors are reached. Public release notifications will be sent directly to your inbox.",
@@ -891,9 +891,8 @@
   "Sponsorware · Rilis Open Source v1.0": "Sponsorware · v1.0 Open Source Release",
   "Bantu Rilis Cuan v1.0 Jadi Open Source": "Help Release Cuan v1.0 as Open Source",
   "Script Cuan v1.0 akan dibuka 100% gratis di GitHub saat 100 sponsor komunitas terpenuhi. Dukung mulai Rp 300.000 (Bayar Suka-Suka) untuk langsung membuka akses private repo hari ini juga.": "Cuan v1.0 script will be released 100% free on GitHub once 100 community sponsors are reached. Support starting from IDR 300,000 (Pay What You Want) to unlock private repo access today.",
-  "Milestone Rilis Repositori Publik:": "Public Repository Release Milestone:",
   "Belum ada sponsor · Jadilah yang pertama!": "No sponsors yet · Be the first!",
-  "sponsor lagi untuk membuka akses publik": "more sponsors to unlock public release",
+  "sponsor lagi untuk membuka akses publik": "more sponsors toward the open-source v1.0 release",
   "Dukung Mulai Rp 300.000 & Buka Akses Repo": "Support from IDR 300,000 & Unlock Repo Access",
   "Akses Private Repo & Backlink": "Private Repo Access & Backlink",
   "Dapatkan invite instan ke private GitHub repo Cuan hari ini juga, serta pencantuman nama brand & backlink dofollow permanen di web resmi.": "Get an instant invite to Cuan private GitHub repo today, plus brand name & permanent dofollow backlink on our official site.",
@@ -1083,5 +1082,8 @@
   "Bayar Suka-Suka (Min. Rp 300.000)": "Pay What You Like (Min. IDR 300,000)",
   "Kendali penuh di server sendiri": "Full control on your own server",
   "Status Pengembangan Cuan": "Cuan development status",
-  "Dukung pengembangan & eksposur brand": "Support development & brand exposure"
+  "Dukung pengembangan & eksposur brand": "Support development & brand exposure",
+  "Progress menuju rilis open-source v1.0:": "Progress toward the open-source v1.0 release:",
+  "Cuan masih dalam pengembangan aktif v0.9/dev dan belum tersedia untuk unduhan publik. Target 100 Founding Backer mendukung rilis open-source v1.0. Founding Backer mendapat akses private repository, dev updates, pencantuman nama di README/web, dan akses penuh saat rilis.": "Cuan is in active v0.9/dev development and is not available for public download. The 100 Founding Backer target supports the open-source v1.0 release. Founding Backers receive private repository access, dev updates, name placement in the README and website, and full access at release.",
+  "Halaman Sponsor menjelaskan cara mendukung pengembangan Cuan dan memperoleh eksposur brand melalui logo serta backlink dofollow permanen.": "The Sponsor page explains how to support Cuan development and receive brand exposure through a permanent logo and dofollow backlink."
 }
