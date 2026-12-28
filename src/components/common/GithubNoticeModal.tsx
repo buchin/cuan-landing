@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Github, X, ExternalLink, AlertTriangle, Star } from 'lucide-react'
+import { X, ExternalLink, AlertTriangle } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext'
 
 interface GithubNoticeModalProps {
@@ -31,14 +31,13 @@ export function GithubNoticeModal({
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Github className="h-6 w-6 text-foreground shrink-0" strokeWidth={1.5} />
             <div>
               <h3 id="github-modal-title" className="font-display text-base font-bold text-foreground">
-                {t('Repositori Cuan Resmi Publik di GitHub')}
+                {t('Status Pengembangan Cuan')}
               </h3>
               <div className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>{t('100 Sponsor Terpenuhi · Fase Public Alpha (v0.9.x)')}</span>
+                <span>{t('Sponsorware · Pengembangan aktif v0.9/dev')}</span>
               </div>
             </div>
           </div>
@@ -60,14 +59,14 @@ export function GithubNoticeModal({
           </div>
           <p className="text-foreground/80 leading-relaxed">
             {t(
-              'Sesuai janji kami, kode Cuan dibuka setelah mencapai 100 sponsor. Namun perlu dipahami bahwa Cuan masih dalam pengembangan aktif dan belum stabil untuk operasional bisnis utama (production). Fitur dan skema masih bisa berubah. Kami mengundang komunitas untuk ikut mencoba dan mematangkan Cuan bersama.',
+              'Cuan masih dalam pengembangan aktif v0.9/dev dan belum tersedia untuk unduhan publik. Target 100 Founding Backer mendukung rilis open-source v1.0. Founding Backer mendapat akses private repository, dev updates, pencantuman nama di README/web, dan akses penuh saat rilis.',
             )}
           </p>
         </div>
 
         <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
           {t(
-            'Kode sumber Cuan dirilis di bawah lisensi Apache License 2.0. Jangan lupa beri Star ⭐ di repositori untuk mendukung perkembangannya!',
+            'Halaman Sponsor menjelaskan cara mendukung pengembangan Cuan dan memperoleh eksposur brand melalui logo serta backlink dofollow permanen.',
           )}
         </p>
 
@@ -77,16 +76,14 @@ export function GithubNoticeModal({
         </div>
 
         <div className="pt-2 flex flex-col sm:flex-row gap-2">
-          <a
-            href="https://github.com/buchin/cuan"
-            target="_blank"
-            rel="noreferrer"
+          <Link
+            to="/sponsor"
+            onClick={onClose}
             className="action-primary flex-1 min-h-11 px-4 text-xs sm:text-sm font-semibold justify-center items-center text-center inline-flex gap-2 cursor-pointer shadow-xs"
           >
-            <Star className="h-4 w-4 fill-current text-amber-300" />
-            <span>{t('Buka buchin/cuan di GitHub')}</span>
+            <span>{t('Dukung pengembangan & eksposur brand')}</span>
             <ExternalLink className="h-3.5 w-3.5 opacity-80" />
-          </a>
+          </Link>
           <Link
             to="/docs"
             onClick={onClose}

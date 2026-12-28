@@ -153,7 +153,7 @@ export function FinalCtaSection({ emailInputRef }: FinalCtaSectionProps) {
                 <div className="flex items-center justify-between text-xs font-medium text-foreground">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
-                    <span>{t('Milestone Rilis Repositori Publik:')}</span>
+                    <span>{t('Progress menuju rilis open-source v1.0:')}</span>
                   </span>
                   <span className="font-mono text-xs font-semibold text-primary">
                     {totalCount} / {targetCount} {t('Sponsor')}
@@ -178,11 +178,11 @@ export function FinalCtaSection({ emailInputRef }: FinalCtaSectionProps) {
               <div className="border-t border-border/50 pt-3.5 space-y-3.5 text-left">
                 <div className="space-y-1">
                   <div className="font-semibold text-foreground text-xs sm:text-sm">
-                    {t('Mau akses script Cuan hari ini tanpa antre?')}
+                    {t('Ingin mendukung pengembangan Cuan dan memperkenalkan brand Anda?')}
                   </div>
                   <p className="text-muted-foreground text-xs leading-relaxed">
                     {t(
-                      'Dukung mulai Rp 100.000 (Bayar Suka-Suka) untuk mencoba private repo GitHub (tahap v0.9) sekarang + nama/logo Anda tercatat abadi sebagai Founding Backer.'
+                      'Halaman Sponsor menyediakan dukungan pengembangan dengan penempatan nama/logo dan backlink dofollow permanen di Wall of Fame serta README. Founding Backer juga mendapat akses private repo v0.9/dev dan dev updates; rilis open-source v1.0 ditargetkan setelah 100 backer.'
                     )}
                   </p>
                 </div>
@@ -190,7 +190,7 @@ export function FinalCtaSection({ emailInputRef }: FinalCtaSectionProps) {
                   to="/sponsor"
                   className="action-primary w-full min-h-11 px-4 text-xs sm:text-sm font-semibold justify-center gap-2 shadow-xs cursor-pointer transition-all hover:brightness-105 active:scale-[0.99] inline-flex items-center"
                 >
-                  <span>{t('Jadi Sponsor Sekarang (Mulai Rp 100rb)')}</span>
+                  <span>{t('Dukung Cuan & eksposur brand (Min. Rp 300.000)')}</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>

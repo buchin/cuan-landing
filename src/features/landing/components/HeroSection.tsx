@@ -19,7 +19,6 @@ import {
   DiscordIcon,
 } from '../../../components/brand/BrandIcons'
 import { useLanguage } from '../../../context/LanguageContext'
-import { OsInstallTabs, type OsVariant } from '../../../components/common/OsInstallTabs'
 
 const platformLogos = [
   { name: 'WordPress', color: 'hover:text-[#21759B]', Icon: WordPressIcon },
@@ -39,30 +38,6 @@ const platformLogos = [
 
 export function HeroSection() {
   const { t } = useLanguage()
-
-  const installVariants: OsVariant[] = [
-    {
-      os: 'windows',
-      label: 'Windows',
-      prompt: '>',
-      step: t('Langkah 1: Install Docker Desktop & tunggu Running, lalu jalankan perintah ini di PowerShell.'),
-      code: 'irm https://cuan.work/install.ps1 | iex',
-    },
-    {
-      os: 'macos',
-      label: 'macOS',
-      prompt: '$',
-      step: t('Langkah 1: Install Docker Desktop (atau OrbStack) & tunggu Running, lalu jalankan perintah ini di Terminal.'),
-      code: 'curl -fsSL https://cuan.work/install.sh | bash',
-    },
-    {
-      os: 'linux',
-      label: 'Linux',
-      prompt: '$',
-      step: t('Langkah 1: Pastikan Docker Engine & Docker Compose sudah terpasang, lalu jalankan perintah ini di Terminal.'),
-      code: 'curl -fsSL https://cuan.work/install.sh | bash',
-    },
-  ]
 
   return (
     <section
@@ -102,23 +77,10 @@ export function HeroSection() {
           ))}
         </div>
 
-        {/* Quick Install Box (Single Primary CTA) & Supporting Links */}
-        <div id="quick-install" className="mt-8 max-w-xl mx-auto w-full">
-          <OsInstallTabs
-            variants={installVariants}
-            defaultOs="linux"
-            ariaLabel={t('Sistem operasi untuk instalasi')}
-            layout="hero"
-            copyLabel={t('Salin')}
-            copiedLabel={t('Tersalin!')}
-          />
-
-          {/* Calm Alpha Stability Note */}
-          <p className="mt-4 text-xs text-muted-foreground/85 leading-relaxed">
-            <strong className="font-medium text-foreground/85">{t('Status Public Alpha (v0.9.x):')}</strong>{' '}
-            {t('Belum disarankan untuk operasional bisnis utama (')}
-            <em>production</em>
-            {t('). Gunakan untuk uji coba dan bantu laporkan kendala di GitHub Issues.')}
+        <div className="mt-8 max-w-xl mx-auto w-full">
+          <p className="text-xs sm:text-sm text-muted-foreground/90 leading-relaxed">
+            <strong className="font-medium text-foreground/85">{t('Sponsorware · Pengembangan aktif v0.9/dev')}</strong>{' '}
+            {t('Cuan belum tersedia untuk unduhan publik. Founding Backer mendapat akses private repo dan pembaruan pengembangan; rilis open-source v1.0 direncanakan setelah target 100 backer tercapai.')}
           </p>
         </div>
       </div>
@@ -141,7 +103,7 @@ export function HeroSection() {
       <div className="mx-auto mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs sm:text-sm text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-4 w-4" strokeWidth={1.5} />
-          {t('Open-source & kendali penuh di server sendiri')}
+          {t('Kendali penuh di server sendiri')}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Zap className="h-4 w-4" strokeWidth={1.5} />

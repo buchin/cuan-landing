@@ -20,45 +20,24 @@ export function SponsorHero({
 }: SponsorHeroProps) {
   const { t } = useLanguage()
   const percent = Math.min(100, Math.round((sponsorCount / target) * 100))
-  const isTargetMet = sponsorCount >= target
 
   return (
     <>
       {/* Hero Section */}
       <section className="mx-auto max-w-4xl px-4 pt-10 pb-8 text-center sm:px-8 sm:pt-14 sm:pb-10">
         <h1 className="text-3xl sm:text-5xl md:text-6xl lg:leading-[1.12] tracking-tight text-foreground text-balance">
-          {isTargetMet ? (
-            <>
-              <span className="font-display font-bold">{t('Komitmen Terpenuhi: Cuan Resmi')}</span>{' '}
-              <span className="font-serif italic font-normal text-foreground/90 whitespace-nowrap">
-                {t('Open Source!')}
-              </span>
-            </>
-          ) : (
-            <>
-              <span className="font-display font-bold">{t('Bantu Rilis Cuan v1.0 Jadi')}</span>{' '}
-              <span className="font-serif italic font-normal text-foreground/90 whitespace-nowrap">
-                {t('Open Source.')}
-              </span>
-            </>
-          )}
+          <span className="font-display font-bold">{t('Dukung Cuan v0.9/dev menuju rilis open-source v1.0')}</span>
         </h1>
 
         <p className="mt-4 text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto text-balance">
-          {isTargetMet
-            ? t(
-                'Berkat 100 Founding Backers yang luar biasa, repositori Cuan resmi dibuka untuk publik sebagai Public Alpha (Developer Preview). Dukung pengembangan aktif untuk mendapatkan penempatan permanen di Wall of Fame.',
-              )
-            : t(
-                'Script Cuan saat ini dalam tahap pengembangan aktif dan akan dirilis gratis di GitHub saat 100 sponsor komunitas terpenuhi. Dukung mulai Rp 300.000 (Bayar Suka-Suka) untuk tercatat permanen sebagai Founding Backer di Wall of Fame.',
-              )}
+          {t('Cuan masih dalam pengembangan aktif dan belum tersedia untuk unduhan publik. Dukung pengembangan mulai Rp 300.000; sponsor mendapat logo dan backlink dofollow permanen di Wall of Fame serta README. Founding Backer juga mendapat akses private repo dan dev updates hingga rilis open-source v1.0 setelah target 100 backer.')}
         </p>
 
         {/* Milestone Progress Card */}
         <div className="mx-auto max-w-md mt-6 mb-7 rounded-2xl border border-border/70 bg-card p-4 sm:p-5 shadow-2xs text-left space-y-2.5">
           <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-foreground">
             <span className="text-muted-foreground">
-              {isTargetMet ? t('Status Milestone Sponsorware') : t('Progress Menuju Rilis Publik')}
+              {t('Progress menuju 100 Founding Backer')}
             </span>
             <span className="font-mono font-bold text-foreground tabular-nums">
               {sponsorCount} / {target}
@@ -72,9 +51,7 @@ export function SponsorHero({
           </div>
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>
-              {isTargetMet
-                ? t('Target 100 sponsor tercapai! Repositori dibuka di GitHub (Public Alpha)')
-                : `${target - sponsorCount} ${t('sponsor lagi menuju rilis gratis')}`}
+              {`${Math.max(0, target - sponsorCount)} ${t('Founding Backer lagi menuju target rilis v1.0')}`}
             </span>
             <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
               {percent}%
@@ -132,7 +109,7 @@ export function SponsorHero({
                 <StripeIcon className="h-4 w-auto fill-current" />
               </div>
               <h3 className="font-display text-sm sm:text-base font-bold text-foreground">
-                {t('Bayar Suka-Suka (Min. Rp 300rb)')}
+                {t('Bayar Suka-Suka (Min. Rp 300.000)')}
               </h3>
               <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 {t(

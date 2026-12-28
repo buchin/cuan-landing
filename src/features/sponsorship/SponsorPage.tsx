@@ -21,8 +21,8 @@ export function SponsorPage() {
       : 'Program Sponsor Founding — Cuan'
   const description =
     language === 'en'
-      ? 'Support Cuan open-source development: repo is open in Public Alpha on GitHub. Sponsors receive permanent Wall of Fame placement on cuan.work and the GitHub README.'
-      : 'Dukung pengembangan open-source Cuan. Repositori publik sudah dibuka (Public Alpha) di GitHub. Sponsor mendapatkan penempatan permanen di Wall of Fame cuan.work & README GitHub.'
+      ? 'Support active Cuan v0.9/dev development and brand exposure with permanent logo and dofollow backlink placement. Founding Backers receive private repository access and dev updates toward the open-source v1.0 release.'
+      : 'Dukung pengembangan aktif Cuan v0.9/dev dan eksposur brand melalui penempatan logo serta backlink dofollow permanen. Founding Backer mendapat akses private repo dan dev updates menuju rilis open-source v1.0.'
 
   const [sponsors, setSponsors] = useState<SponsorItem[]>([])
   const [totalCount, setTotalCount] = useState<number>(100)
