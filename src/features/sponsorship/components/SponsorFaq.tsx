@@ -6,11 +6,11 @@ export function SponsorFaq() {
 
   const faqs = [
     {
-      q: 'Bagaimana status rilis Cuan dan pembukaan repositori publik di GitHub?',
-      a: 'Target 100 Founding Backers telah terpenuhi dan repositori Cuan kini resmi dibuka untuk publik di GitHub (github.com/buchin/cuan) sebagai Public Alpha (Developer Preview) dengan lisensi Apache-2.0. Siapa pun dapat mencoba, mengeksplorasi kode sumber, dan ikut berkontribusi langsung.',
+      q: 'Bagaimana status pengembangan dan rilis Cuan?',
+      a: 'Cuan masih dalam pengembangan aktif v0.9/dev dan belum tersedia untuk unduhan publik. Founding Backer mendapat akses ke private repository GitHub dan dev updates. Setelah target 100 Founding Backer tercapai, Cuan ditargetkan rilis open-source v1.0 dengan akses penuh.',
     },
     {
-      q: 'Jika repositori publik sudah dibuka, apa keuntungan tetap menjadi sponsor Cuan?',
+      q: 'Apa manfaat menjadi sponsor Cuan?',
       a: 'Sponsor mendapatkan penempatan permanen nama/logo brand dan tautan dofollow di Wall of Fame situs cuan.work serta README GitHub resmi Cuan, dan dukungan langsung untuk pengembangan aktif Cuan.',
     },
     {
@@ -42,7 +42,7 @@ export function SponsorFaq() {
           {t('Pertanyaan yang Sering Diajukan')}
         </h2>
         <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-          {t('Semua hal yang perlu Anda ketahui tentang status Public Alpha, profil sponsor, dan penempatan permanen di Wall of Fame.')}
+          {t('Informasi tentang status pengembangan Cuan, dukungan sponsor, dan eksposur brand di Wall of Fame.')}
         </p>
       </div>
 

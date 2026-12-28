@@ -88,7 +88,7 @@ export function SponsorCheckoutForm({
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             {t(
-              'Repositori publik sudah dibuka di GitHub (Public Alpha). Sponsor mendapatkan penempatan permanen di Wall of Fame cuan.work & README GitHub.',
+              'Dukung pengembangan aktif Cuan v0.9/dev dan dapatkan penempatan permanen logo serta backlink dofollow di Wall of Fame cuan.work dan README GitHub. Halaman ini untuk dukungan pengembangan dan eksposur brand, bukan pembelian atau unduhan aplikasi.',
             )}
           </p>
         </div>
