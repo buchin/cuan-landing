@@ -9,7 +9,8 @@ interface FinalCtaSectionProps {
 }
 
 export function FinalCtaSection({ emailInputRef }: FinalCtaSectionProps) {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const sponsorPath = language === 'en' ? '/en/sponsor' : '/sponsor'
 
   const [email, setEmail] = useState('')
   const [waitingListStep, setWaitingListStep] = useState<'email' | 'confirmed'>('email')
@@ -79,7 +80,7 @@ export function FinalCtaSection({ emailInputRef }: FinalCtaSectionProps) {
             {t('Fokus berkarya, melayani pelanggan, dan cari cuan. Saat ada kendala rumit atau kebutuhan teknis, cukup eskalasi ke Cuan lewat chat. Biarkan Cuan yang membereskannya di balik layar dan menyiapkan draf solusinya untuk Anda.')}
           </p>
           <p className="mt-3 text-sm text-muted-foreground/80">
-            {t('Open source · Bebas biaya dobel · Data 100% milik Anda di server sendiri')}
+            {t('Sponsorware v0.9/dev → Open Source v1.0 · Bebas biaya dobel · Data 100% milik Anda di server sendiri')}
           </p>
         </div>
 
@@ -143,7 +144,7 @@ export function FinalCtaSection({ emailInputRef }: FinalCtaSectionProps) {
                       {email}
                     </code>{' '}
                     {t(
-                      'telah terdaftar. Script Cuan saat ini dalam tahap pengembangan aktif dan akan dirilis gratis di GitHub setelah target 100 sponsor komunitas tercapai. Notifikasi rilis akan dikirimkan langsung ke inbox Anda.'
+                      'telah terdaftar. Cuan saat ini masih dalam tahap pengembangan aktif v0.9/dev (bukan unduhan publik) dan ditargetkan rilis open-source v1.0 setelah target 100 Founding Backer tercapai. Notifikasi rilis akan dikirimkan langsung ke inbox Anda.'
                     )}
                   </p>
                 </div>
@@ -187,7 +188,7 @@ export function FinalCtaSection({ emailInputRef }: FinalCtaSectionProps) {
                   </p>
                 </div>
                 <Link
-                  to="/sponsor"
+                  to={sponsorPath}
                   className="action-primary w-full min-h-11 px-4 text-xs sm:text-sm font-semibold justify-center gap-2 shadow-xs cursor-pointer transition-all hover:brightness-105 active:scale-[0.99] inline-flex items-center"
                 >
                   <span>{t('Dukung Cuan & eksposur brand (Min. Rp 300.000)')}</span>

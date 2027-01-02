@@ -13,7 +13,9 @@ export function GithubNoticeModal({
   isOpen,
   onClose,
 }: GithubNoticeModalProps) {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const sponsorPath = language === 'en' ? '/en/sponsor' : '/sponsor'
+  const docsPath = language === 'en' ? '/en/docs' : '/docs'
 
   if (!isOpen) return null
 
@@ -77,7 +79,7 @@ export function GithubNoticeModal({
 
         <div className="pt-2 flex flex-col sm:flex-row gap-2">
           <Link
-            to="/sponsor"
+            to={sponsorPath}
             onClick={onClose}
             className="action-primary flex-1 min-h-11 px-4 text-xs sm:text-sm font-semibold justify-center items-center text-center inline-flex gap-2 cursor-pointer shadow-xs"
           >
@@ -85,14 +87,14 @@ export function GithubNoticeModal({
             <ExternalLink className="h-3.5 w-3.5 opacity-80" />
           </Link>
           <Link
-            to="/docs"
+            to={docsPath}
             onClick={onClose}
             className="action-secondary min-h-11 px-4 text-xs sm:text-sm font-semibold justify-center items-center inline-flex cursor-pointer"
           >
             {t('Dokumentasi')}
           </Link>
           <Link
-            to="/sponsor#directory"
+            to={`${sponsorPath}#directory`}
             onClick={onClose}
             className="action-secondary min-h-11 px-4 text-xs sm:text-sm font-semibold justify-center items-center inline-flex cursor-pointer"
           >

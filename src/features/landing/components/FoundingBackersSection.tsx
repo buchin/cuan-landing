@@ -18,7 +18,8 @@ function cleanDomain(url?: string): string {
 }
 
 export function FoundingBackersSection() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const sponsorPath = language === 'en' ? '/en/sponsor' : '/sponsor'
   const [sponsors, setSponsors] = useState<SponsorItem[]>([])
   const [totalCount, setTotalCount] = useState<number>(85)
   const [targetCount, setTargetCount] = useState<number>(SPONSORWARE_TARGET)
@@ -87,14 +88,14 @@ export function FoundingBackersSection() {
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 w-full sm:w-auto">
           <Link
-            to="/sponsor"
+            to={sponsorPath}
             className="action-primary min-h-11 px-5 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer shadow-2xs"
           >
-            <span>{t('Dukung pengembangan & tampilkan brand Anda · Min. Rp 300.000')}</span>
+            <span>{t('Jadi Founding Backer · Min. Rp 300.000')}</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
-            to="/sponsor#directory"
+            to={`${sponsorPath}#directory`}
             className="action-secondary min-h-11 px-5 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer shadow-2xs"
           >
             <span>{t('Wall of Fame 100 Backer')}</span>

@@ -69,14 +69,13 @@ export function SponsorHero({
             <div>
               <div className="mb-3.5 flex items-center gap-2.5 text-foreground/80">
                 <GithubIcon className="h-5 w-5 shrink-0" aria-label="GitHub" />
-                <Globe className="h-5 w-5 text-foreground/80 shrink-0" strokeWidth={1.75} aria-label="cuan.work" />
               </div>
               <h3 className="font-display text-sm sm:text-base font-bold text-foreground">
-                {t('Wall of Fame Permanen')}
+                {t('Akses Private Repo & Rilis v1.0')}
               </h3>
               <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 {t(
-                  'Pencantuman permanen logo brand & backlink dofollow di Wall of Fame cuan.work, serta README GitHub resmi Cuan.',
+                  'Cuan masih tahap v0.9/dev (bukan unduhan publik). Founding Backer mendapat akses private repository GitHub, dev updates berkala, dan akses penuh saat rilis open-source v1.0.',
                 )}
               </p>
             </div>
@@ -86,15 +85,16 @@ export function SponsorHero({
           <div className="rounded-2xl border border-border/60 bg-card p-5 sm:p-6 shadow-2xs text-left flex flex-col justify-between">
             <div>
               <div className="mb-3.5 flex items-center gap-2.5 text-foreground/80">
+                <Globe className="h-5 w-5 text-foreground/80 shrink-0" strokeWidth={1.75} aria-label="cuan.work" />
                 <FacebookIcon className="h-5 w-5 shrink-0" aria-label="Facebook" />
                 <SubstackIcon className="h-5 w-5 shrink-0" aria-label="Substack" />
               </div>
               <h3 className="font-display text-sm sm:text-base font-bold text-foreground">
-                {t('Sorotan Audiens')}
+                {t('Pencantuman Nama & Backlink Permanen')}
               </h3>
               <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 {t(
-                  'Sorotan berkala ke 63.000+ audiens untuk sponsor Titan di Facebook Buchin & Buletin Dojo.',
+                  'Pencantuman permanen nama/logo brand dan backlink dofollow di Wall of Fame cuan.work & README GitHub, plus sorotan ke 63.000+ audiens untuk sponsor Titan.',
                 )}
               </p>
             </div>

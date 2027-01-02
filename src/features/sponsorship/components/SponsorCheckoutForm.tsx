@@ -41,12 +41,18 @@ export function SponsorCheckoutForm({
     window.location.href = checkoutUrl.toString()
   }
 
+  const commonBackerPerks = [
+    t('Akses private repository GitHub Cuan (v0.9/dev) & dev updates berkala'),
+    t('Akses penuh saat rilis open-source v1.0 (target 100 Founding Backer)'),
+  ]
+
   const projectedTier =
     selectedAmount >= 2_500_000
       ? {
           name: 'Platinum Titan',
           perks: [
-            t('Posisi Logo Teratas di Wall of Fame cuan.work & README GitHub'),
+            ...commonBackerPerks,
+            t('Posisi Logo Teratas & backlink dofollow permanen di Wall of Fame cuan.work & README GitHub'),
             t('Sorotan berkala ke 63.000+ audiens di Facebook Buchin & Buletin Dojo'),
           ],
         }
@@ -54,23 +60,16 @@ export function SponsorCheckoutForm({
       ? {
           name: 'Titan Backer',
           perks: [
-            t('Posisi Logo Utama di Wall of Fame cuan.work & README GitHub'),
+            ...commonBackerPerks,
+            t('Posisi Logo Utama & backlink dofollow permanen di Wall of Fame cuan.work & README GitHub'),
             t('Sorotan berkala ke 63.000+ audiens di Facebook Buchin & Buletin Dojo'),
           ],
         }
-      : selectedAmount >= 300_000
-      ? {
-          name: 'Logo & Backlink',
-          perks: [
-            t('Penempatan Logo Brand Anda di Wall of Fame cuan.work'),
-            t('Tautan Backlink Dofollow resmi & permanen ke website Anda'),
-          ],
-        }
       : {
-          name: 'Logo & Backlink',
+          name: 'Founding Backer (Logo & Backlink)',
           perks: [
-            t('Penempatan Logo Brand Anda di Wall of Fame cuan.work'),
-            t('Tautan Backlink Dofollow resmi & permanen ke website Anda'),
+            ...commonBackerPerks,
+            t('Pencantuman nama/logo brand & backlink dofollow permanen di Wall of Fame cuan.work & README GitHub'),
           ],
         }
 

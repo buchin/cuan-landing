@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import {
   ShieldCheck,
   Zap,
@@ -37,7 +38,8 @@ const platformLogos = [
 ]
 
 export function HeroSection() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const sponsorPath = language === 'en' ? '/en/sponsor' : '/sponsor'
 
   return (
     <section
@@ -77,10 +79,19 @@ export function HeroSection() {
           ))}
         </div>
 
-        <div className="mt-8 max-w-xl mx-auto w-full">
+        <div className="mt-8 max-w-xl mx-auto w-full space-y-2">
           <p className="text-xs sm:text-sm text-muted-foreground/90 leading-relaxed">
             <strong className="font-medium text-foreground/85">{t('Sponsorware · Pengembangan aktif v0.9/dev')}</strong>{' '}
-            {t('Cuan belum tersedia untuk unduhan publik. Founding Backer mendapat akses private repo dan pembaruan pengembangan; rilis open-source v1.0 direncanakan setelah target 100 backer tercapai.')}
+            {t('Cuan belum tersedia untuk unduhan publik. Founding Backer mendapat akses private repo GitHub, dev updates, pencantuman nama di README/web, dan akses penuh saat rilis open-source v1.0 (target 100 backer).')}
+          </p>
+          <p className="text-xs sm:text-sm">
+            <Link
+              to={sponsorPath}
+              className="font-medium text-primary hover:underline inline-flex items-center gap-1"
+            >
+              <span>{t('Pelajari program Founding Backer')}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
           </p>
         </div>
       </div>
